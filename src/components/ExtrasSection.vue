@@ -20,6 +20,18 @@ const certs = computed(() => [
   { title: 'ITS Software Development', issuer: 'Certiport', date: t('sty 2024', 'Jan 2024') },
 ]);
 
+// how this site actually got built – real requests from the chat, shortened
+const pairLog = computed(() => [
+  { who: 'marcin', text: t('zrób kompletny revamp, ale żeby nie wyglądało jak z AI', 'do a full revamp, but it can\'t look AI-made') },
+  { who: 'claude', text: t('robię. fioletu nie będzie.', 'on it. no purple.') },
+  { who: 'marcin', text: t('stack w formie jeżdżącego paska mi nie siedzi', 'the scrolling tech-stack bar isn\'t doing it for me') },
+  { who: 'claude', text: t('wywalony.', 'gone.') },
+  { who: 'marcin', text: t('obrazki przy homelab i tinder są rozciągnięte', 'the homelab and tinder images are stretched') },
+  { who: 'claude', text: t('naprawione. zgubiłem jeden blok CSS.', 'fixed. I lost a CSS block.') },
+  { who: 'marcin', text: t('zrób mi yaml na runnera, żeby było dobrze', 'make me a runner yaml that actually works') },
+  { who: 'claude', text: t('valid_volumes. zawsze chodzi o valid_volumes.', 'valid_volumes. it\'s always valid_volumes.') },
+]);
+
 // Duolingo Score runs 0–160
 const DUO = { score: 19, max: 160 };
 
@@ -109,11 +121,30 @@ const quests = computed(() => [
           <p>{{ t('Strona dla lokalnej firmy od robót ziemnych: zrobienie strony, deploy na Vercel, domena, SEO i GEO oraz wizytówka w Google.', 'A site for a local earthworks company: build, Vercel deployment, domain, SEO & GEO and a Google Business profile.') }}</p>
         </a>
 
+        <!-- Pair programmer -->
+        <article class="box b-pair" v-reveal="60">
+          <div class="pair-copy">
+            <span class="spark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></g></svg>
+            </span>
+            <h3>Pair programmer</h3>
+            <p>{{ t('Tę stronę, workflow na Gitei i sporo configów z homelaba składałem razem z Claude. Ja wiem, czego chcę i co mi nie siedzi, on szybciej pisze. Decyzje zostają po mojej stronie.', 'I put this site, the Gitea workflow and a fair share of homelab configs together with Claude. I know what I want and what doesn\'t sit right, it types faster. The decisions stay on my side.') }}</p>
+            <p class="pair-src mono">{{ t('// prawdziwe prośby z czatu, skrócone', '// real requests from the chat, shortened') }}</p>
+          </div>
+          <ol class="pair-log mono" :aria-label="t('Fragment rozmowy z Claude', 'Excerpt of a chat with Claude')">
+            <li v-for="(l, i) in pairLog" :key="i" :class="'who-' + l.who" :style="{ '--i': i }">
+              <span class="who">{{ l.who }}</span><span class="msg">{{ l.text }}</span>
+            </li>
+            <li class="who-marcin prompt" :style="{ '--i': pairLog.length }" aria-hidden="true">
+              <span class="who">marcin</span><span class="msg"><span class="caret"></span></span>
+            </li>
+          </ol>
+        </article>
+
         <!-- Sidequests -->
         <article class="box b-quests" v-reveal="80">
           <div class="certs-head">
             <h3>Sidequests</h3>
-            <span class="count mono">{{ quests.length }} {{ t('aktywnych', 'active') }}</span>
           </div>
           <ul class="quests">
             <li v-for="(q, i) in quests" :key="q.k" class="quest" :style="{ '--i': i }">
@@ -167,6 +198,64 @@ const quests = computed(() => [
 .b-certs { grid-column: span 4; }
 .b-site { grid-column: span 2; display: flex; flex-direction: column; }
 .b-quests { grid-column: span 6; }
+
+/* pair programmer */
+.b-pair {
+  grid-column: span 6;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+.spark {
+  display: inline-grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  color: #d97757;
+  margin-bottom: 1.1rem;
+}
+.spark svg { width: 22px; height: 22px; transition: transform 1.2s var(--ease-out); }
+.b-pair:hover .spark svg { transform: rotate(90deg); }
+.b-pair h3 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.b-pair .pair-copy p { margin-top: .6rem; max-width: 46ch; }
+.pair-src { font-size: .74rem; color: var(--text-3) !important; margin-top: 1rem !important; }
+
+.pair-log {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 1rem 1.1rem;
+  font-size: .8rem;
+  line-height: 1.5;
+  display: grid;
+  gap: .4rem;
+}
+.pair-log li {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr);
+  gap: .75rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .4s var(--ease), transform .45s var(--ease-out);
+  transition-delay: calc(.35s + var(--i) * 260ms);
+}
+.b-pair.is-in .pair-log li { opacity: 1; transform: none; }
+.who { color: var(--text-3); text-align: right; }
+.who-marcin .who { color: var(--accent); }
+.who-marcin .msg { color: var(--text); }
+.who-claude .who { color: #d97757; }
+.who-claude .msg { color: var(--text-2); }
+.who-claude + .who-marcin { margin-top: .35rem; }
+.caret {
+  display: inline-block;
+  width: .55em; height: 1.05em;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: caret 1.1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
 
 .duo { display: block; margin-top: .75rem; max-width: 260px; }
 .duo-top { display: flex; justify-content: space-between; align-items: baseline; font-size: .72rem; color: var(--text-3); }
@@ -257,8 +346,14 @@ h3 {
   .b-certs { grid-column: span 6; }
   .b-site { grid-column: span 6; }
   .quests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .b-pair { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
 }
 @media (max-width: 560px) {
+  .pair-log li { grid-template-columns: 1fr; gap: 0; }
+  .who { text-align: left; }
   .certs { columns: 1; }
   .quests { grid-template-columns: 1fr; }
 }
