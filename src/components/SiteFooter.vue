@@ -16,7 +16,7 @@ function toTop() {
           <span class="tip" role="tooltip">{{ t('Większość commitów przeszła przez ten czat. Należało się.', 'Most commits went through that chat. Credit where it is due.') }}</span>
         </span>
       </span>
-      <span>{{ t('Vue 3 + Vite · hostowane na moim HomeLabie · Zbudowane od zera z Claude 🦾', 'Vue 3 + Vite · hosted on my HomeLab · Made from scratch with Claude 🦾') }}</span>
+      <span>{{ t('Vue 3 + Vite · hostowane na moim HomeLabie', 'Vue 3 + Vite · hosted on my HomeLab') }}</span>
       <button class="u-link" @click="toTop">{{ t('Na górę', 'Back to top') }} <span class="arr" aria-hidden="true">↑</span></button>
     </div>
   </footer>
