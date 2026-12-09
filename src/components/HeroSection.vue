@@ -1,534 +1,333 @@
-<template>
-  <section class="hero-container">
-    <!-- Animated globe rendered behind the card -->
-    <canvas ref="canvasRef" class="hero-globe-canvas" aria-hidden="true"></canvas>
-
-    <!-- Centered Hero Card -->
-    <PortfolioCard class="hero-card" accent="cyan">
-      <div class="hero-content">
-        <span class="hero-badge">{{ t('.NET Backend Engineer & Builder', '.NET Backend Engineer & Builder') }}</span>
-        <h1 class="hero-title">
-          {{ t('Cześć! jestem', 'Hi! I am') }} <span class="gradient-text">Marcin Świderski</span>
-        </h1>
-        <p class="hero-subtitle">
-          {{ t('Kiedyś dowoziłem jedzenie, teraz dowożę', 'I used to deliver food, now I deliver') }}&nbsp;<span class="typewriter-wrap"><span class="typewriter-text">{{ typedText }}</span><span class="typewriter-cursor" :class="{ blink: isCursorBlinking }">▌</span></span>
-        </p>
-        <div class="hero-actions">
-          <a href="#projekty" class="btn-primary">{{ t('Zobacz projekty ➔', 'View projects ➔') }}</a>
-          <a href="#o-mnie" class="btn-secondary">{{ t('O mnie', 'About me') }}</a>
-        </div>
-      </div>
-    </PortfolioCard>
-  </section>
-</template>
-
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue';
-import PortfolioCard from './PortfolioCard.vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import PcbTraces from './PcbTraces.vue';
 import { useLocale } from '../utils/useLocale.js';
+import { prefersReducedMotion } from '../utils/reveal.js';
+import avatar1 from '../assets/avatar_1.webp';
+import avatar2 from '../assets/avatar_2.webp';
+import avatar3 from '../assets/avatar_3.webp';
+import avatarEaster from '../assets/avatar_easter.gif';
 
 const { t, locale } = useLocale();
-const canvasRef = ref(null);
 
-// ── Typewriter ────────────────────────────────────────────────────────────
-const phrasesPL = [
-  ' stabilne rozwiązania .NET',
-  ' szybkie REST API',
-  ' Dockerowe kontenery',
-  'czysty, działający kod',
-  'działające mikroserwisy',
-  'wyniki, a nie wymówki.',
+// ── Name, split for the letter-by-letter entrance ──────────────────────
+const nameLines = ['Marcin', 'Świderski'];
+
+// ── Photos: random on load, click to flip through ──────────────────────
+const photos = [
+  { src: avatar1, pos: 'center 22%' },
+  { src: avatar2, pos: 'center 62%' },
+  { src: avatar3, pos: 'center 28%' },
 ];
-const phrasesEN = [
-  'solid .NET solutions',
-  'fast REST APIs',
-  'Docker containers',
-  'clean, working code',
-  'working microservices',
-  'results, not excuses.',
-];
+const photoIndex = ref(0);
+const easter = ref(false);
+const photo = computed(() => (easter.value ? { src: avatarEaster, pos: 'center 30%' } : photos[photoIndex.value]));
+const flipping = ref(false);
 
-const typedText = ref('');
-const isCursorBlinking = ref(false);
-
-let phraseIndex = 0;
-let charIndex = 0;
-let isDeleting = false;
-let twTimer = null;
-
-const TYPE_SPEED   = 55;
-const DELETE_SPEED = 30;
-const PAUSE_AFTER  = 1800;
-const PAUSE_BEFORE = 300;
-
-function getPhrases() {
-  return locale?.value === 'en' ? phrasesEN : phrasesPL;
+function nextPhoto() {
+  if (flipping.value) return;
+  flipping.value = true;
+  setTimeout(() => {
+    easter.value = false;
+    photoIndex.value = (photoIndex.value + 1) % photos.length;
+  }, 220);
+  setTimeout(() => { flipping.value = false; }, 520);
 }
 
-function resetTypewriter() {
-  clearTimeout(twTimer);
-  phraseIndex = 0;
-  charIndex = 0;
-  isDeleting = false;
-  isCursorBlinking.value = false;
-  typedText.value = '';
-  twTimer = setTimeout(tick, PAUSE_BEFORE);
-}
+// ── Typewriter ──────────────────────────────────────────────────────────
+const phrasesPL = ['stabilne rozwiązania .NET', 'szybkie REST API', 'dockerowe kontenery', 'czysty, działający kod', 'działające mikroserwisy', 'wyniki, a nie wymówki.'];
+const phrasesEN = ['solid .NET solutions', 'fast REST APIs', 'Docker containers', 'clean, working code', 'working microservices', 'results, not excuses.'];
+const typed = ref('');
+const cursorIdle = ref(false);
+let pi = 0, ci = 0, deleting = false, twTimer = null;
 
-watch(locale, () => {
-  resetTypewriter();
-});
+const phrases = () => (locale.value === 'en' ? phrasesEN : phrasesPL);
 
-function tick() {
-  const phrases = getPhrases();
-  const current = phrases[phraseIndex];
-
-  if (!isDeleting) {
-    // Typing
-    isCursorBlinking.value = false;
-    charIndex++;
-    typedText.value = current.slice(0, charIndex);
-
-    if (charIndex === current.length) {
-      // Done typing — pause then start deleting
-      isCursorBlinking.value = true;
-      twTimer = setTimeout(() => {
-        isDeleting = true;
-        isCursorBlinking.value = false;
-        twTimer = setTimeout(tick, PAUSE_BEFORE);
-      }, PAUSE_AFTER);
+function typeStep() {
+  const cur = phrases()[pi];
+  if (!deleting) {
+    cursorIdle.value = false;
+    ci++;
+    typed.value = cur.slice(0, ci);
+    if (ci === cur.length) {
+      cursorIdle.value = true;
+      twTimer = setTimeout(() => { deleting = true; typeStep(); }, 1900);
       return;
     }
   } else {
-    // Deleting
-    charIndex--;
-    typedText.value = current.slice(0, charIndex);
-
-    if (charIndex === 0) {
-      // Done deleting — move to next phrase
-      isDeleting = false;
-      phraseIndex = (phraseIndex + 1) % phrases.length;
-      twTimer = setTimeout(tick, PAUSE_BEFORE);
+    ci--;
+    typed.value = cur.slice(0, ci);
+    if (ci === 0) {
+      deleting = false;
+      pi = (pi + 1) % phrases().length;
+      twTimer = setTimeout(typeStep, 320);
       return;
     }
   }
-
-  twTimer = setTimeout(tick, isDeleting ? DELETE_SPEED : TYPE_SPEED);
+  twTimer = setTimeout(typeStep, deleting ? 28 : 58);
 }
 
-
+function startTypewriter(delay) {
+  clearTimeout(twTimer);
+  pi = 0; ci = 0; deleting = false;
+  if (prefersReducedMotion()) {
+    typed.value = phrases()[0];
+    cursorIdle.value = true;
+    return;
+  }
+  typed.value = '';
+  twTimer = setTimeout(typeStep, delay);
+}
+watch(locale, () => startTypewriter(250));
 
 onMounted(() => {
-  const canvas = canvasRef.value;
-  const ctx = canvas.getContext('2d');
-  let W, H, cx, cy, radius;
-  let animId = null;
-
-  const PALETTE = [
-    [0,   242, 254],  // cyan
-    [191, 90,  242],  // purple
-    [57,  255, 20 ],  // green
-    [10,  132, 255],  // blue
-  ];
-
-  // ── Dots on a Fibonacci sphere ────────────────────────────────────────
-  const DOT_COUNT = 420;
-  const dots = Array.from({ length: DOT_COUNT }, (_, i) => {
-    const phi   = Math.acos(1 - (2 * (i + 0.5)) / DOT_COUNT);
-    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-    return {
-      ox: Math.sin(phi) * Math.cos(theta),
-      oy: Math.cos(phi),
-      oz: Math.sin(phi) * Math.sin(theta),
-      pulse: Math.random() * Math.PI * 2,
-      ci:    Math.floor(Math.random() * 4),
-    };
-  });
-
-  // ── Arc connections between random dot pairs ─────────────────────────
-  const ARC_COUNT = 60;
-  const arcs = Array.from({ length: ARC_COUNT }, () => ({
-    i:        Math.floor(Math.random() * DOT_COUNT),
-    j:        Math.floor(Math.random() * DOT_COUNT),
-    progress: Math.random(),
-    speed:    0.00012 + Math.random() * 0.00015,
-    ci:       Math.floor(Math.random() * 4),
-  }));
-
-  // ── Resize ─────────────────────────────────────────────────────────────
-  // JS owns all sizing/positioning — no CSS calc tricks.
-  const BLEED = 280; // px outside the container on each side
-  function resize() {
-    const dpr  = window.devicePixelRatio || 1;
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const cW   = rect.width;
-    const cH   = rect.height;
-
-    W = cW + BLEED * 2;
-    H = cH + BLEED * 2;
-
-    canvas.width  = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    canvas.style.width  = W + 'px';
-    canvas.style.height = H + 'px';
-    canvas.style.left   = -BLEED + 'px';
-    canvas.style.top    = -BLEED + 'px';
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Center of canvas == center of container
-    cx = W / 2;
-    cy = H / 2;
-
-    // Radius: visible around card but not overwhelming
-    radius = Math.min(
-      Math.max(cW * 0.43, cH * 0.54),
-      480
-    );
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('easter') || params.has('gif') || Math.floor(Math.random() * 10000) === 0) {
+    easter.value = true;
+  } else {
+    photoIndex.value = Math.floor(Math.random() * photos.length);
   }
-
-  // ── Mouse parallax ─────────────────────────────────────────────────────
-  let mx = 0, my = 0;
-  function onMouse(e) {
-    mx = (e.clientX / window.innerWidth  - 0.5);
-    my = (e.clientY / window.innerHeight - 0.5);
-  }
-  window.addEventListener('mousemove', onMouse, { passive: true });
-
-  // ── Rotation state ──────────────────────────────────────────────────────
-  let rotY = 0, rotX = 0, tRotX = 0;
-
-  // ── 3-D helpers ─────────────────────────────────────────────────────────
-  function ry(x, y, z, a) {
-    const c = Math.cos(a), s = Math.sin(a);
-    return { x: c*x + s*z, y, z: -s*x + c*z };
-  }
-  function rx(x, y, z, a) {
-    const c = Math.cos(a), s = Math.sin(a);
-    return { x, y: c*y - s*z, z: s*y + c*z };
-  }
-  function project({ x, y, z }) {
-    const fov = radius * 2.8;
-    const denom = fov + z * radius * 0.5;
-    const s   = denom > 0.001 ? fov / denom : 1;
-    return { sx: cx + x * radius * s, sy: cy + y * radius * s, scale: s, z };
-  }
-
-  // ── Draw loop ─────────────────────────────────────────────────────────
-  let last = 0;
-  let isGlobeVisible = true;
-  function draw(ts) {
-    if (!isGlobeVisible) return;
-    animId = requestAnimationFrame(draw);
-    const dt = Math.min(ts - last, 32);
-    last = ts;
-
-    ctx.clearRect(0, 0, W, H);
-
-    if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(radius) || radius <= 0) return;
-
-    // Rotation update
-    rotY  += 0.00009 * dt;
-    tRotX  = my * 0.5;
-    rotX  += (tRotX - rotX) * 0.035;
-
-    // Project all dots
-    const proj = dots.map(d => {
-      let p = ry(d.ox, d.oy, d.oz, rotY);
-      p     = rx(p.x, p.y, p.z, rotX + mx * 0.2);
-      return { ...project(p), pulse: d.pulse, ci: d.ci };
-    });
-
-    // ── Globe atmosphere glow ────────────────────────────────────────────
-    const grd = ctx.createRadialGradient(cx, cy, radius * 0.55, cx, cy, radius * 1.2);
-    grd.addColorStop(0,    'rgba(0,242,254,0)');
-    grd.addColorStop(0.72, 'rgba(0,242,254,0.028)');
-    grd.addColorStop(1,    'rgba(191,90,242,0.07)');
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius * 1.15, 0, Math.PI * 2);
-    ctx.fillStyle = grd;
-    ctx.fill();
-
-    // ── Arcs ─────────────────────────────────────────────────────────────
-    for (const arc of arcs) {
-      arc.progress += arc.speed * dt;
-      if (arc.progress >= 1) arc.progress -= 1;
-
-      const a = proj[arc.i], b = proj[arc.j];
-      if (a.z < -0.35 && b.z < -0.35) continue;
-
-      const [r, g, bl] = PALETTE[arc.ci];
-      const vis = ((Math.min(a.z, b.z) + 1) / 2);
-
-      // Faint connection line
-      ctx.beginPath();
-      ctx.moveTo(a.sx, a.sy);
-      // Slight arc bulge via quadratic bezier
-      const mx2 = (a.sx + b.sx) / 2 - (b.sy - a.sy) * 0.18;
-      const my2 = (a.sy + b.sy) / 2 + (b.sx - a.sx) * 0.18;
-      ctx.quadraticCurveTo(mx2, my2, b.sx, b.sy);
-      ctx.strokeStyle = `rgba(${r},${g},${bl},${vis * 0.22})`;
-      ctx.lineWidth   = 0.6;
-      ctx.stroke();
-
-      // Travelling photon along the bezier
-      const t2  = arc.progress;
-      const tx  = (1-t2)*(1-t2)*a.sx + 2*(1-t2)*t2*mx2 + t2*t2*b.sx;
-      const ty2 = (1-t2)*(1-t2)*a.sy + 2*(1-t2)*t2*my2 + t2*t2*b.sy;
-
-      if (!Number.isFinite(tx) || !Number.isFinite(ty2)) continue;
-
-      const gh = ctx.createRadialGradient(tx, ty2, 0, tx, ty2, 6);
-      gh.addColorStop(0, `rgba(${r},${g},${bl},0.95)`);
-      gh.addColorStop(1, `rgba(${r},${g},${bl},0)`);
-      ctx.beginPath();
-      ctx.arc(tx, ty2, 6, 0, Math.PI * 2);
-      ctx.fillStyle = gh;
-      ctx.fill();
-    }
-
-    // ── Dots ──────────────────────────────────────────────────────────────
-    for (const p of proj) {
-      const vis = (p.z + 1) / 2;
-      if (vis < 0.06) continue;
-      const [r, g, bl] = PALETTE[p.ci];
-      const pulseFactor = 0.75 + 0.25 * Math.sin(ts * 0.0009 + p.pulse);
-      const sz    = p.scale * 2.1 * pulseFactor;
-      const alpha = vis * 0.88;
-
-      ctx.beginPath();
-      ctx.arc(p.sx, p.sy, sz, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${r},${g},${bl},${alpha})`;
-      ctx.fill();
-
-      if (vis > 0.7) {
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, sz * 3, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${r},${g},${bl},${alpha * 0.1})`;
-        ctx.fill();
-      }
-    }
-
-    // ── Dashed latitude ring ──────────────────────────────────────────────
-    const tiltedB = Math.abs(Math.sin(rotX));
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, radius, radius * (tiltedB < 0.02 ? 0.02 : tiltedB), 0, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(0,242,254,0.06)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 9]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  // ── Boot ─────────────────────────────────────────────────────────────
-  resize();
-  animId = requestAnimationFrame(draw);
-
-  const ro = new ResizeObserver(resize);
-  ro.observe(canvas.parentElement);
-
-  const io = new IntersectionObserver(([entry]) => {
-    const wasVis = isGlobeVisible;
-    isGlobeVisible = entry.isIntersecting;
-    if (isGlobeVisible && !wasVis) {
-      animId = requestAnimationFrame(draw);
-    } else if (!isGlobeVisible && animId) {
-      cancelAnimationFrame(animId);
-      animId = null;
-    }
-  }, { threshold: 0.05 });
-  io.observe(canvas.parentElement);
-
-  // Start typewriter
-  twTimer = setTimeout(tick, 600);
-
-  onUnmounted(() => {
-    cancelAnimationFrame(animId);
-    window.removeEventListener('mousemove', onMouse);
-    ro.disconnect();
-    io.disconnect();
-    clearTimeout(twTimer);
-  });
+  startTypewriter(1300);
 });
+
+onUnmounted(() => {
+  clearTimeout(twTimer);
+});
+
+function scrollTo(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 </script>
 
+<template>
+  <section id="top" class="hero tone-blue">
+    <PcbTraces />
+
+    <div class="hero-inner wrap">
+      <div class="hero-copy">
+        <h1 class="hero-name" :aria-label="nameLines.join(' ')">
+          <span v-for="(line, li) in nameLines" :key="line" class="line" aria-hidden="true">
+            <span
+              v-for="(ch, i) in line"
+              :key="i"
+              class="ch"
+              :style="{ '--i': i + li * 6 }"
+            >{{ ch }}</span>
+          </span>
+        </h1>
+
+        <p class="hero-role">
+          {{ t('Backend developer .NET. Buduję API, kontenery i własną infrastrukturę.', '.NET backend developer. I build APIs, containers and my own infrastructure.') }}
+        </p>
+
+        <p class="hero-type">
+          <span>{{ t('Kiedyś dowoziłem jedzenie, teraz dowożę', 'I used to deliver food, now I deliver') }}</span>
+          <span class="tw mono">
+            <span class="tw-text">{{ typed }}</span><span :class="['tw-cursor', { idle: cursorIdle }]" aria-hidden="true"></span>
+          </span>
+        </p>
+
+        <div class="hero-actions">
+          <a href="#projekty" class="btn btn-primary" @click.prevent="scrollTo('projekty')">
+            {{ t('Zobacz projekty', 'See projects') }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+          <a href="/CV_Marcin_Swiderski.pdf" download="CV_Marcin_Swiderski.pdf" class="btn btn-ghost">
+            {{ t('Pobierz CV', 'Download CV') }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14" /></svg>
+          </a>
+        </div>
+      </div>
+
+      <figure class="hero-photo">
+        <button
+          class="photo-frame"
+          :class="{ flipping }"
+          :aria-label="t('Pokaż inne zdjęcie', 'Show another photo')"
+          @click="nextPhoto"
+        >
+          <img :src="photo.src" alt="Marcin Świderski" :style="{ objectPosition: photo.pos }" width="800" height="800" fetchpriority="high" />
+        </button>
+        <figcaption class="mono">
+          <span>{{ easter ? '?/3' : `${photoIndex + 1}/3` }}</span>
+          <span class="cap-hint">{{ t('kliknij zdjęcie, żeby zmienić', 'click the photo to switch') }}</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <a href="#o-mnie" class="hero-scroll mono" @click.prevent="scrollTo('o-mnie')">
+      <span class="rail" aria-hidden="true"><span></span></span>
+      {{ t('przewiń', 'scroll') }}
+    </a>
+  </section>
+</template>
+
 <style scoped>
-.hero-container {
+.hero {
   position: relative;
-  min-height: 80vh;
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 6rem 1.5rem 2rem 1.5rem;
-  max-width: 1100px;
-  margin: 0 auto;
-  width: 100%;
-  overflow: visible;
+  padding: calc(var(--nav-h) + 3rem) 0 6rem;
+  overflow: hidden;
 }
 
-/* JS sets left/top/width/height directly — only need position:absolute here */
-.hero-globe-canvas {
-  position: absolute;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-card {
+.hero-inner {
   position: relative;
-  z-index: 1;
-  width: 100%;
-  padding: 4.5rem 3rem !important;
-  text-align: center;
-}
-
-.hero-content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr);
+  gap: clamp(2rem, 6vw, 5rem);
   align-items: center;
-  gap: 1.5rem;
-  width: 100%;
 }
 
-.hero-badge {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--accent-cyan);
-  background: rgba(0, 242, 254, 0.12);
-  border: 1px solid rgba(0, 242, 254, 0.3);
-  padding: 0.4rem 1.25rem;
-  border-radius: 100px;
-  letter-spacing: 0.05em;
-  max-width: 100%;
-  word-break: break-word;
+.hero-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 10.5vw, 8.4rem);
+  line-height: .9;
+  letter-spacing: -0.05em;
+  margin-left: -0.04em;
 }
-
-.hero-title {
-  font-size: clamp(1.8rem, 6.5vw, 3.8rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-  max-width: 900px;
-  word-break: break-word;
-  text-align: center;
-}
-
-.gradient-text {
-  background: linear-gradient(135deg, #00f2fe 0%, #bf5af2 50%, #39ff14 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.line { display: block; overflow: hidden; padding-bottom: .06em; }
+.line:last-child { color: var(--text-2); }
+.ch {
   display: inline-block;
+  transform: translateY(105%);
+  animation: rise .95s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 32ms + 180ms);
+}
+@keyframes rise { to { transform: none; } }
+
+.hero-role {
+  margin-top: 2rem;
+  max-width: 34ch;
+  font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+  color: var(--text);
+  animation: fade-up .9s var(--ease-out) both .75s;
 }
 
-.hero-subtitle {
-  font-size: clamp(0.95rem, 3vw, 1.25rem);
-  color: var(--text-muted);
-  max-width: 680px;
-  line-height: 1.6;
-  text-align: center;
-  min-height: 3.5em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
+.hero-type {
+  margin-top: .75rem;
+  color: var(--text-2);
+  font-size: 1.02rem;
+  min-height: 3.3em;
+  animation: fade-up .9s var(--ease-out) both .85s;
 }
-
-.typewriter-wrap {
-  display: inline;
-  white-space: nowrap;
+.tw { display: inline; color: var(--accent); margin-left: .35em; }
+.tw-cursor {
+  display: inline-block;
+  width: .6em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.18em;
+  background: var(--accent);
 }
-
-.typewriter-text {
-  color: var(--accent-cyan);
-  font-family: var(--font-mono);
-}
-
-.typewriter-cursor {
-  color: var(--accent-cyan);
-  font-family: var(--font-mono);
-  font-weight: 300;
-  margin-left: 1px;
-  text-shadow: 0 0 8px var(--accent-cyan);
-  opacity: 1;
-  transition: opacity 0.1s;
-}
-
-.typewriter-cursor.blink {
-  animation: cursorBlink 0.9s step-start infinite;
-}
-
-@keyframes cursorBlink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
-}
+.tw-cursor.idle { animation: blink 1s steps(1) infinite; }
 
 .hero-actions {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  margin-top: 1rem;
   flex-wrap: wrap;
-  justify-content: center;
+  gap: .85rem;
+  margin-top: 2.25rem;
+  animation: fade-up .9s var(--ease-out) both .95s;
 }
 
-.btn-primary {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #07090e;
-  background: #ffffff;
-  padding: 0.85rem 2rem;
-  border-radius: 100px;
-  text-decoration: none;
-  transition: var(--transition-liquid);
-  box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+/* Photo */
+.hero-photo {
+  justify-self: end;
+  width: 100%;
+  max-width: 380px;
+  animation: photo-in 1.2s var(--ease-out) both .45s;
+}
+.photo-frame {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  isolation: isolate;
+}
+.photo-frame::before {
+  /* offset outline that slides on hover */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-lg);
+  transform: translate(14px, 14px);
+  transition: transform .6s var(--ease-out);
+  z-index: -1;
+}
+.photo-frame:hover::before { transform: translate(8px, 8px); }
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  filter: grayscale(.15) contrast(1.02);
+  transition: filter .5s var(--ease), transform .5s var(--ease-out), clip-path .5s var(--ease-out);
+  clip-path: inset(0 0 0 0 round var(--r-lg));
+}
+.photo-frame:hover img { filter: none; }
+.photo-frame.flipping img { clip-path: inset(0 0 100% 0 round var(--r-lg)); transition-duration: .22s; }
+
+figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.4rem;
+  font-size: .76rem;
+  color: var(--text-3);
 }
 
-.btn-primary:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 0 35px rgba(255, 255, 255, 0.5);
-  background: #ffffff;
+/* Scroll cue */
+.hero-scroll {
+  position: absolute;
+  left: max(var(--gutter), calc((100vw - var(--wrap)) / 2));
+  bottom: 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .76rem;
+  color: var(--text-3);
+  animation: fade-up .9s var(--ease-out) both 1.3s;
+}
+.hero-scroll:hover { color: var(--text-2); }
+.rail { width: 1px; height: 36px; background: var(--line-2); position: relative; overflow: hidden; }
+.rail span {
+  position: absolute; left: 0; top: 0;
+  width: 1px; height: 12px;
+  background: var(--accent);
+  animation: drip 1.8s var(--ease) infinite;
+}
+@keyframes drip {
+  from { transform: translateY(-12px); }
+  to { transform: translateY(36px); }
 }
 
-.btn-secondary {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 0.85rem 2rem;
-  border-radius: 100px;
-  text-decoration: none;
-  transition: var(--transition-liquid);
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes photo-in {
+  from { opacity: 0; transform: translateY(24px) scale(.98); }
+  to { opacity: 1; transform: none; }
 }
 
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: translateY(-3px);
+@media (max-width: 860px) {
+  .hero { align-items: flex-start; padding-top: calc(var(--nav-h) + 2.25rem); }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-photo { order: -1; justify-self: start; max-width: 168px; }
+  .photo-frame { aspect-ratio: 1; }
+  .photo-frame::before { transform: translate(8px, 8px); }
+  figcaption { margin-top: 1rem; }
+  .cap-hint { display: none; }
+  .hero-role { margin-top: 1.5rem; }
 }
-
-@media (max-width: 768px) {
-  .hero-container {
-    padding: 4.5rem 1rem 1.5rem 1rem;
-    min-height: 70vh;
-  }
-
-  .hero-card {
-    padding: 2.5rem 1.25rem !important;
-  }
-
-  .hero-actions {
-    flex-direction: column;
-    width: 100%;
-    gap: 0.85rem;
-  }
-
-  .btn-primary, .btn-secondary {
-    width: 100%;
-    text-align: center;
-  }
+@media (max-width: 480px) {
+  .hero-actions .btn { flex: 1 1 100%; justify-content: center; }
+  .hero-scroll { display: none; }
 }
 </style>

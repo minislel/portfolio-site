@@ -1,30 +1,39 @@
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
-// Read initial value from localStorage or default to 'pl'
-const currentLocale = ref(localStorage.getItem('portfolio-locale') || 'pl');
+function readStored() {
+  try {
+    return localStorage.getItem('portfolio-locale');
+  } catch {
+    return null;
+  }
+}
+
+const currentLocale = ref(readStored() === 'en' ? 'en' : 'pl');
+
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = currentLocale.value;
+  watch(currentLocale, (v) => { document.documentElement.lang = v; });
+}
 
 export function useLocale() {
   function setLocale(lang) {
     currentLocale.value = lang;
-    localStorage.setItem('portfolio-locale', lang);
+    try {
+      localStorage.setItem('portfolio-locale', lang);
+    } catch {
+      /* storage blocked – keep it in memory */
+    }
   }
-  
+
   function toggleLocale() {
     setLocale(currentLocale.value === 'pl' ? 'en' : 'pl');
   }
 
-  // Reactive state
   const locale = computed(() => currentLocale.value);
 
-  // Translation helper function
   function t(plText, enText) {
     return currentLocale.value === 'pl' ? plText : enText;
   }
 
-  return {
-    locale,
-    setLocale,
-    toggleLocale,
-    t
-  };
+  return { locale, setLocale, toggleLocale, t };
 }

@@ -1,0 +1,52 @@
+name: Deploy portfolio na TrueNAS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    container:
+      # Vite 8 needs Node 20.19+ / 22.12+; full image has git for checkout
+      image: node:22-bookworm
+      volumes:
+        # PODMIEŃ lewą stronę na ścieżkę na TrueNASie, z której nginx serwuje stronę.
+        # Ta sama ścieżka musi być w configu runnera: container.valid_volumes
+        - /mnt/numeroUno/apps/nginx:/deploy
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      - name: Check build
+        run: test -f dist/index.html
+
+      - name: Check deploy mount
+        # bez valid_volumes runner po cichu pomija volume i deploy "przechodzi" w próżnię
+        run: |
+          grep -q " /deploy " /proc/self/mountinfo || {
+            echo "::error::/deploy nie jest zamontowany. Dodaj ścieżkę do container.valid_volumes w configu runnera."
+            exit 1
+          }
+
+      - name: Publish
+        run: |
+          set -eu
+          mkdir -p /deploy/assets
+          # najpierw nowe assety, potem index.html, żeby strona nie wskazywała na nieistniejące pliki
+          cp -a dist/assets/. /deploy/assets/
+          cp -a dist/. /deploy/
+          # sprzątanie assetów ze starych buildów
+          find /deploy/assets -type f | while read -r f; do
+            [ -e "dist/assets/${f#/deploy/assets/}" ] || rm -f "$f"
+          done
+          chmod -R a+rX /deploy
+          echo "Wdrożono ${GITHUB_SHA}"

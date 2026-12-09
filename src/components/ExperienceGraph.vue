@@ -1,0 +1,598 @@
+<script setup>
+// Experience as a git graph.
+// Desktop: `main` runs down the middle, jobs branch off to the left,
+// education to the right; each branch forks at 45°, runs beside its card and
+// merges back. Studies are an open PR still waiting for its merge (2027).
+// Mobile: one rail on the left, every branch forks/merges next to its card.
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import SectionHead from './SectionHead.vue';
+import { getTechIconMarkup } from '../utils/techIcons.js';
+import { useLocale } from '../utils/useLocale.js';
+import zspLogo from '../assets/zsp.webp';
+import spzozLogo from '../assets/spzoz-krynica.webp';
+import wseiLogo from '../assets/wsei.webp';
+import maximaLogo from '../assets/maxima.webp';
+
+const { t, locale } = useLocale();
+
+const C = {
+  sente: '#f2c94c',
+  maxima: '#f06d8c',
+  wsei: '#4cc98a',
+  zsp: '#ff8a3d',
+  spzoz: '#5b8cff',
+};
+
+const branches = computed(() => [
+  {
+    key: 'sente', side: 'L', color: C.sente, branch: 'work/sente', company: 'Sente S.A.',
+    icon: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>',
+    entries: [{
+      role: t('Młodszy programista / konsultant', 'Junior Programmer / Consultant'),
+      date: '09.2026 – 10.2026',
+      desc: t(
+        'Zgłoszenia rozwojowe i poprawki błędów w ERP Teneum (C++ VCL, C#, Firebird SQL): logistyka, finanse, integracja z KSeF. Własne narzędzie w PowerShellu do przełączania lokalnych baz testowych na dyskach różnicowych VHDX. Git/Jira, code review i testy klienta.',
+        'Change requests and bug fixes in the Teneum ERP (C++ VCL, C#, Firebird SQL) across logistics, finance and KSeF e-invoicing. Own PowerShell tool for switching local Firebird test databases on differencing VHDX disks. Git/Jira workflow with code review and client testing.'
+      ),
+      techs: ['C++ (VCL)', 'C#', 'Firebird SQL', 'PowerShell', 'KSeF'],
+      note: t('Zwolniony z powodu redukcji etatów.', 'Let go due to staff reductions.'),
+      noteLink: {
+        href: 'https://www.linkedin.com/in/minislel/details/recommendations/',
+        label: t('Rekomendacja od kierownika zespołu', 'Recommendation from my team lead'),
+      },
+    }],
+    df: '09/2026', dm: '10/2026',
+  },
+  {
+    key: 'maxima', side: 'L', color: C.maxima, branch: 'work/maxima', company: 'Maxima Consulting', logo: maximaLogo, wide: true,
+    entries: [
+      {
+        role: 'Junior .NET Engineer',
+        date: '01.2026 – 06.2026',
+        desc: t(
+          'Produkcyjny kod .NET (REST API) w międzynarodowym projekcie integracyjnym WMS dla klienta z USA. Autorska biblioteka APM w Hangfire, testy jednostkowe i udział w deploymentach.',
+          'Production .NET code (REST API) on an international WMS integration project for a US client. A custom APM library for Hangfire, unit tests and taking part in deployments.'
+        ),
+        techs: ['C# / .NET', 'Hangfire & APM', 'Datadog'],
+      },
+      {
+        role: 'Software Engineer Intern',
+        date: '10.2025 – 12.2025',
+        desc: t(
+          'Onboarding w dużym projekcie korporacyjnym. Komercyjne REST API, Git, codzienny Scrum w międzynarodowym zespole.',
+          'Onboarding on a large enterprise project. Commercial REST API, Git, daily Scrum with an international team.'
+        ),
+        techs: ['C# / .NET', 'REST API', 'Git', 'Scrum / Agile'],
+      },
+    ],
+    df: '10/2025', dm: '06/2026',
+  },
+  {
+    key: 'wsei', side: 'R', color: C.wsei, branch: 'edu/wsei', company: 'WSEI w Krakowie', logo: wseiLogo, open: true,
+    entries: [{
+      role: t('Informatyka stosowana (inż.)', 'Applied Computer Science (B.Eng.)'),
+      date: t('10.2023 – wiosna 2027', '10.2023 – spring 2027'),
+      desc: t(
+        'Studia niestacjonarne z naciskiem na inżynierię oprogramowania: web, backend (.NET/C#) i bazy danych. W samorządzie studenckim współorganizowałem hackathony i kino plenerowe oraz reprezentowałem uczelnię na targach edukacyjnych.',
+        'Part-time studies focused on software engineering: web, backend (.NET/C#) and databases. In the student council I co-organised hackathons and an open-air cinema and represented the university at education fairs.'
+      ),
+      techs: ['C# / .NET', 'ASP.NET MVC', 'OOP', 'Bazy Danych'],
+    }],
+    df: '10/2023',
+  },
+  {
+    key: 'zsp', side: 'R', color: C.zsp, branch: 'edu/zsp', company: 'ZSP w Krynicy-Zdroju', logo: zspLogo,
+    entries: [{
+      role: t('Technik informatyk', 'IT Technician'),
+      date: '09.2018 – 05.2022',
+      desc: t(
+        'Tu się zaczęło: rozkręcanie PC-tów, Windows Server, pierwsze linijki w PHP i C++.',
+        'Where it started: taking PCs apart, Windows Server, first lines of PHP and C++.'
+      ),
+      techs: ['Windows Server', 'Podstawy sieci', 'C++', 'PHP / JS'],
+    }],
+    df: '09/2018', dm: '05/2022',
+  },
+  {
+    key: 'spzoz', side: 'L', color: C.spzoz, branch: 'work/spzoz-internship', company: t('Szpital SPZOZ w Krynicy-Zdroju', 'SPZOZ Hospital, Krynica-Zdrój'), logo: spzozLogo,
+    entries: [{
+      role: t('Praktykant IT', 'IT Intern'),
+      date: '02.2021 – 03.2021',
+      desc: t(
+        'Helpdesk w środowisku szpitalnym, inwentaryzacja sprzętu i wsparcie użytkowników. Piktogramy i infografiki w Adobe i MS Office.',
+        'Helpdesk in a hospital environment, hardware inventory and end-user support. Pictograms and infographics in Adobe and MS Office.'
+      ),
+      techs: ['Helpdesk', 'Linux', 'Hardware', 'Adobe'],
+    }],
+    df: '02/2021', dm: '03/2021',
+  },
+]);
+
+// on a single rail the order is simply newest start first
+const MOBILE_ORDER = ['sente', 'maxima', 'wsei', 'spzoz', 'zsp'];
+
+const desktop = ref(true);
+const ordered = computed(() =>
+  desktop.value ? branches.value : MOBILE_ORDER.map((k) => branches.value.find((b) => b.key === k))
+);
+
+function footText(b) {
+  return b.open
+    ? t(`PR otwarty ${b.df} · merge: wiosna 2027`, `PR opened ${b.df} · merge: spring 2027`)
+    : t(`PR otwarty ${b.df} · zmergowany ${b.dm}`, `PR opened ${b.df} · merged ${b.dm}`);
+}
+
+// ── shared geometry helpers ─────────────────────────────────────────────
+function rounded(points, r) {
+  let d = `M${points[0][0]} ${points[0][1]}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [px, py] = points[i];
+    const [ax, ay] = points[i - 1];
+    const [bx, by] = points[i + 1];
+    const la = Math.hypot(ax - px, ay - py), lb = Math.hypot(bx - px, by - py);
+    const ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
+    const p1 = [px + ((ax - px) / la) * ra, py + ((ay - py) / la) * ra];
+    const p2 = [px + ((bx - px) / lb) * rb, py + ((by - py) / lb) * rb];
+    d += ` L${p1[0].toFixed(1)} ${p1[1].toFixed(1)} Q${px} ${py} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  const last = points[points.length - 1];
+  return d + ` L${last[0]} ${last[1]}`;
+}
+
+// ── layout ──────────────────────────────────────────────────────────────
+const graphEl = ref(null);
+const cardEls = {};
+const lay = ref(null);
+const drawn = ref({});
+const mainOn = ref(false);
+
+function setCard(key, el) {
+  if (el) cardEls[key] = el;
+}
+
+// desktop constants
+const COL = 240;
+const MX = COL / 2;
+const D = 46;
+const RAD = 9;
+const HEADY = 78;
+const PAD = 18;
+
+function layoutDesktop() {
+  const h = {};
+  for (const b of branches.value) {
+    const el = cardEls[b.key];
+    if (!el) return null;
+    h[b.key] = el.offsetHeight;
+  }
+  const p = {};
+  p.sente = { ym: HEADY + 54 };
+  p.sente.yf = p.sente.ym + 2 * D + h.sente + PAD;
+  p.maxima = { ym: p.sente.yf + 72 };
+  p.maxima.yf = p.maxima.ym + 2 * D + h.maxima + PAD;
+  p.wsei = { yf: p.maxima.yf + 60 };
+  p.zsp = { ym: p.wsei.yf + 72 };
+  p.spzoz = { ym: p.zsp.ym + 44 };
+  p.spzoz.yf = p.spzoz.ym + 2 * D + Math.max(40, h.spzoz - 2 * D + PAD);
+  p.zsp.yf = Math.max(p.zsp.ym + 2 * D + h.zsp + PAD, p.spzoz.yf + 56);
+  const root = p.zsp.yf + 34;
+
+  const items = branches.value.map((b) => {
+    const left = b.side === 'L';
+    const lx = left ? MX - D : MX + D;
+    const { ym, yf } = p[b.key];
+    const top = b.open ? Math.round((HEADY + yf - D) / 2 - h[b.key] / 2) : ym + D;
+    const pts = b.open
+      ? [[MX, yf], [lx, yf - D], [lx, HEADY - 46]]
+      : [[MX, ym], [lx, ym + D], [lx, yf - D], [MX, yf]];
+    // draw from the fork upwards so the animation reads like git history
+    if (!b.open) pts.reverse();
+    return {
+      key: b.key,
+      color: b.color,
+      open: !!b.open,
+      left, lx, ym, yf, top,
+      d: rounded(pts, RAD),
+      cy: top + 30,
+      cx1: left ? 0 : lx,
+      cx2: left ? lx : COL,
+      // dates sit on the branch's own side, clear of the other lanes
+      labelX: left ? MX - 10 : MX + 10,
+      anchor: left ? 'end' : 'start',
+      df: b.df,
+      dm: b.dm,
+    };
+  });
+  const lowest = Math.max(...items.map((i) => i.top + h[i.key]));
+  return { mode: 'd', items, root, H: Math.max(root + 40, lowest + 24) };
+}
+
+// mobile constants
+const MX0 = 9;
+const MD = 20;
+
+function layoutMobile() {
+  const wrap = graphEl.value;
+  const base = wrap.getBoundingClientRect().top;
+  const items = ordered.value.map((b) => {
+    const el = cardEls[b.key];
+    const r = el.getBoundingClientRect();
+    const top = r.top - base;
+    const bottom = top + r.height;
+    const fork = bottom + 14;
+    const merge = top - 14;
+    const dotY = top + 30;
+    if (b.open) {
+      const lane = MX0 + MD * 2;
+      return {
+        key: b.key, color: b.color, open: true, lane, dotY,
+        d: rounded([[MX0, fork], [lane, fork - MD * 2], [lane, top]], 7),
+        tail: `M${lane} ${top} L${lane} 34`,
+      };
+    }
+    const lane = MX0 + MD;
+    return {
+      key: b.key, color: b.color, lane, dotY,
+      d: rounded([[MX0, fork], [lane, fork - MD], [lane, merge + MD], [MX0, merge]], 7),
+    };
+  });
+  return { mode: 'm', items, H: wrap.offsetHeight };
+}
+
+let raf = 0;
+function relayout() {
+  raf = 0;
+  if (!graphEl.value) return;
+  const next = desktop.value ? layoutDesktop() : layoutMobile();
+  if (next) lay.value = next;
+}
+function schedule() {
+  if (!raf) raf = requestAnimationFrame(relayout);
+}
+
+function cardStyle(b) {
+  const s = { '--c': b.color };
+  if (desktop.value) {
+    const it = lay.value?.mode === 'd' ? lay.value.items.find((i) => i.key === b.key) : null;
+    if (it) s.top = it.top + 'px';
+    else s.visibility = 'hidden';
+  }
+  return s;
+}
+
+// ── observers ───────────────────────────────────────────────────────────
+let mq = null;
+let ro = null;
+let io = null;
+let mainIo = null;
+
+function observeAll() {
+  ro?.disconnect();
+  io?.disconnect();
+  if (graphEl.value) {
+    ro.observe(graphEl.value);
+    if (!mainOn.value) mainIo.observe(graphEl.value);
+  }
+  Object.values(cardEls).forEach((el) => {
+    ro.observe(el);
+    io.observe(el);
+  });
+}
+
+function onMq(e) {
+  desktop.value = e.matches;
+  lay.value = null;
+  nextTick(() => { observeAll(); schedule(); });
+}
+
+onMounted(() => {
+  mq = window.matchMedia('(min-width: 981px)');
+  desktop.value = mq.matches;
+  mq.addEventListener('change', onMq);
+  ro = new ResizeObserver(schedule);
+  mainIo = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        mainOn.value = true;
+        mainIo.disconnect();
+      }
+    },
+    { rootMargin: '0px 0px -20% 0px' }
+  );
+  io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const key = e.target.dataset.key;
+        if (key) drawn.value = { ...drawn.value, [key]: true };
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: '0px 0px -12% 0px', threshold: 0.15 }
+  );
+  nextTick(() => {
+    observeAll();
+    schedule();
+    document.fonts?.ready.then(schedule);
+  });
+});
+
+watch(locale, () => nextTick(schedule));
+
+onUnmounted(() => {
+  mq?.removeEventListener('change', onMq);
+  ro?.disconnect();
+  io?.disconnect();
+  mainIo?.disconnect();
+  if (raf) cancelAnimationFrame(raf);
+});
+</script>
+
+<template>
+  <section id="doswiadczenie" class="section tone-green">
+    <div class="wrap">
+      <SectionHead index="02" :title="t('Doświadczenie i edukacja', 'Experience & education')" hint="git log --graph" />
+
+      <p v-if="desktop" class="legend mono" v-reveal>
+        <span><i class="lg-fork"></i>{{ t('fork z maina', 'fork from main') }}</span>
+        <span><i class="lg-merge"></i>{{ t('merge do maina', 'merge into main') }}</span>
+        <span><i class="lg-pr"></i>{{ t('otwarty PR, jeszcze niezmergowany', 'open PR, not merged yet') }}</span>
+      </p>
+
+      <div
+        ref="graphEl"
+        :class="['graph', desktop ? 'is-desktop' : 'is-mobile']"
+        :style="desktop && lay?.mode === 'd' ? { height: lay.H + 'px' } : null"
+      >
+        <!-- Desktop: centred main rail -->
+        <svg
+          v-if="desktop && lay?.mode === 'd'"
+          class="g-svg g-center"
+          :width="COL"
+          :height="lay.H"
+          :viewBox="`0 0 ${COL} ${lay.H}`"
+          aria-hidden="true"
+        >
+          <path :d="`M${MX} ${HEADY} L${MX} ${lay.root}`" :class="['rail', 'main', { on: mainOn }]" pathLength="1" />
+          <circle :cx="MX" :cy="HEADY" r="7" class="head" :class="{ on: mainOn }" />
+          <text :x="MX - 12" :y="HEADY - 16" text-anchor="end" class="lbl strong">main</text>
+          <text :x="MX + 12" :y="HEADY - 16" class="lbl strong">HEAD</text>
+          <text :x="MX" :y="lay.root + 22" text-anchor="middle" class="lbl">init</text>
+
+          <g v-for="b in lay.items" :key="b.key" :style="{ '--bc': b.color }">
+            <path :d="b.d" :class="['rail', 'branch', { on: drawn[b.key] }]" pathLength="1" />
+            <line :x1="b.cx1" :y1="b.cy" :x2="b.cx2" :y2="b.cy" :class="['tick', { on: drawn[b.key] }]" />
+            <template v-if="b.open">
+              <circle :cx="b.lx" :cy="HEADY - 52" r="6" :class="['pr-tip', { on: drawn[b.key] }]" />
+              <text :x="b.lx + 14" :y="HEADY - 56" :class="['lbl', 'strong', 'fade', { on: drawn[b.key] }]" :style="{ fill: b.color }">PR #1 · open</text>
+              <text :x="b.lx + 14" :y="HEADY - 38" :class="['lbl', 'fade', { on: drawn[b.key] }]">{{ t('merge: wiosna 2027', 'merge: spring 2027') }}</text>
+            </template>
+            <template v-else>
+              <circle :cx="MX" :cy="b.ym" r="5.5" :class="['merge', { on: drawn[b.key] }]" />
+              <text :x="b.labelX" :y="b.ym - 10" :text-anchor="b.anchor" :class="['lbl', 'fade', { on: drawn[b.key] }]">{{ b.dm }}</text>
+            </template>
+            <circle :cx="MX" :cy="b.yf" r="6" :class="['fork', { on: drawn[b.key] }]" />
+            <text :x="b.labelX" :y="b.yf + 20" :text-anchor="b.anchor" :class="['lbl', 'fade', { on: drawn[b.key] }]">{{ b.df }}</text>
+          </g>
+        </svg>
+
+        <!-- Mobile: rail on the left -->
+        <svg
+          v-if="!desktop && lay?.mode === 'm'"
+          class="g-svg g-left"
+          width="64"
+          :height="lay.H"
+          :viewBox="`0 0 64 ${lay.H}`"
+          aria-hidden="true"
+        >
+          <text :x="MX0 - 4" y="0" class="lbl top">main</text>
+          <path :d="`M${MX0} 22 L${MX0} ${lay.H - 4}`" :class="['rail', 'main', { on: mainOn }]" pathLength="1" />
+          <g v-for="b in lay.items" :key="b.key" :style="{ '--bc': b.color }">
+            <path :d="b.d" :class="['rail', 'branch', { on: drawn[b.key] }]" pathLength="1" />
+            <path v-if="b.tail" :d="b.tail" :class="['rail', 'tail', { on: drawn[b.key] }]" />
+            <circle :cx="b.lane" :cy="b.dotY" r="5" :class="['node', { on: drawn[b.key], open: b.open }]" />
+          </g>
+        </svg>
+
+        <article
+          v-for="b in ordered"
+          :key="b.key"
+          :ref="(el) => setCard(b.key, el)"
+          :data-key="b.key"
+          :class="['xp', 'xp-' + b.side.toLowerCase(), { on: drawn[b.key], open: b.open }]"
+          :style="cardStyle(b)"
+        >
+          <header class="xp-head">
+            <span :class="['xp-logo', { wide: b.wide, icon: !b.logo }]">
+              <img v-if="b.logo" :src="b.logo" :alt="b.company" loading="lazy" />
+              <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="b.icon"></svg>
+            </span>
+            <div class="xp-title">
+              <span class="xp-branch mono">{{ b.branch }}</span>
+              <h3>{{ b.company }}</h3>
+            </div>
+          </header>
+
+          <div v-for="(e, i) in b.entries" :key="i" class="xp-entry">
+            <div class="xp-role-row">
+              <span class="xp-role">{{ e.role }}</span>
+              <span class="xp-date mono">{{ e.date }}</span>
+            </div>
+            <p class="xp-desc">{{ e.desc }}</p>
+            <p v-if="e.note" class="xp-note">
+              {{ e.note }}
+              <a v-if="e.noteLink" :href="e.noteLink.href" target="_blank" rel="noopener noreferrer" class="u-link">{{ e.noteLink.label }} <span class="arr" aria-hidden="true">↗</span></a>
+            </p>
+            <ul class="xp-tags">
+              <li v-for="tech in e.techs" :key="tech" class="tag">
+                <span class="tag-ico" v-html="getTechIconMarkup(tech)"></span>{{ tech }}
+              </li>
+            </ul>
+          </div>
+
+          <footer :class="['xp-foot', 'mono', { open: b.open }]">
+            <span v-if="b.open" class="pr-ring" aria-hidden="true"></span>{{ footText(b) }}
+          </footer>
+        </article>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.75rem;
+  margin: -1.5rem 0 2.5rem;
+  font-size: .8rem;
+  color: var(--text-3);
+}
+.legend span { display: inline-flex; align-items: center; gap: .5rem; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.lg-fork { background: var(--accent); }
+.lg-merge { border: 2px solid var(--accent); }
+.lg-pr { width: 18px !important; height: 0 !important; border-radius: 0 !important; border-top: 2px dashed var(--accent); }
+
+.graph { position: relative; }
+
+/* ── svg ─────────────────────────────────────── */
+.g-svg { position: absolute; top: 0; overflow: visible; pointer-events: none; }
+.g-center { left: 50%; margin-left: -120px; }
+.g-left { left: 0; }
+
+.lbl {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--text-3);
+}
+.lbl.strong { fill: var(--accent); font-weight: 600; }
+.lbl.top { dominant-baseline: hanging; }
+.fade { opacity: 0; transition: opacity .6s var(--ease) 1s; }
+.fade.on { opacity: 1; }
+
+.rail { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rail.main {
+  stroke: var(--accent);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.6s var(--ease);
+}
+.rail.branch {
+  stroke: var(--bc);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s var(--ease) .2s;
+}
+.rail.on { stroke-dashoffset: 0; }
+.rail.tail {
+  stroke: var(--bc);
+  stroke-dasharray: 3 6;
+  opacity: 0;
+  transition: opacity 1s var(--ease) 1.2s;
+}
+.rail.tail.on { opacity: .8; animation: march 1.2s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -9; } }
+
+/* the open-PR lane on desktop continues dashed above HEAD */
+.is-desktop .rail.branch { stroke-dasharray: 1; }
+
+.tick {
+  stroke: var(--bc);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  opacity: 0;
+  transition: opacity .6s var(--ease) 1.1s;
+}
+.tick.on { opacity: .7; }
+
+.head, .fork, .merge, .pr-tip, .node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform .5s var(--ease-out) .9s;
+}
+.head { fill: var(--accent); transition-delay: .1s; }
+.fork { fill: var(--bc); }
+.merge, .pr-tip, .node { fill: var(--bg); stroke: var(--bc); stroke-width: 2; }
+.node.open { fill: var(--bc); }
+.pr-tip { transition-delay: 1.4s; }
+.on.head, .on.fork, .on.merge, .on.pr-tip, .on.node { transform: scale(1); }
+
+/* ── cards ───────────────────────────────────── */
+.xp {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--c);
+  border-radius: var(--r);
+  padding: 1.4rem 1.5rem 1.1rem;
+  opacity: 0;
+  transition: opacity .7s var(--ease) .45s, transform .8s var(--ease-out) .45s, border-color .3s, background-color .3s;
+}
+.xp:hover { background: var(--surface-2); border-color: var(--line-2); border-top-color: var(--c); }
+.xp.on { opacity: 1; transform: none; }
+
+.is-desktop .xp { position: absolute; width: calc(50% - 120px); }
+.is-desktop .xp-l { left: 0; transform: translateX(-18px); }
+.is-desktop .xp-r { right: 0; transform: translateX(18px); }
+.is-desktop .xp.on { transform: none; }
+
+.is-mobile { padding-left: 64px; display: flex; flex-direction: column; gap: 48px; padding-top: 44px; }
+.is-mobile .xp { transform: translateX(-12px); padding: 1.15rem 1.1rem 1rem; }
+.is-mobile .xp.on { transform: none; }
+
+.xp-head { display: flex; align-items: center; gap: .9rem; }
+.xp-logo {
+  width: 44px; height: 44px; flex: none;
+  border-radius: var(--r);
+  background: #f4f3ef;
+  display: grid; place-items: center;
+  padding: 5px;
+  overflow: hidden;
+}
+.xp-logo.wide { width: 74px; padding: 6px 8px; }
+.xp-logo.icon { background: transparent; border: 1px solid var(--c); color: var(--c); padding: 10px; }
+.xp-logo img, .xp-logo svg { width: 100%; height: 100%; object-fit: contain; }
+.xp-title { min-width: 0; }
+.xp-branch { display: block; font-size: .78rem; color: var(--c); }
+h3 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.xp-entry { margin-top: 1.1rem; }
+.xp-entry + .xp-entry { padding-top: 1.1rem; border-top: 1px dashed var(--line-2); }
+.xp-role-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem 1rem; align-items: baseline; }
+.xp-role { font-weight: 600; }
+.xp-date { font-size: .78rem; color: var(--text-2); }
+.xp-desc { margin-top: .45rem; color: var(--text-2); font-size: .95rem; }
+.xp-note {
+  margin-top: .7rem;
+  padding: .55rem .75rem;
+  border-left: 2px solid var(--c);
+  background: var(--bg-2);
+  font-size: .9rem;
+  color: var(--text-2);
+}
+.xp-note .u-link { color: var(--c); font-weight: 500; }
+.xp-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+.tag-ico { display: flex; }
+.tag-ico :deep(svg), .tag-ico :deep(img) { width: 14px; height: 14px; }
+
+.xp-foot {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-top: 1.1rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--line);
+  font-size: .76rem;
+  color: var(--text-3);
+}
+.xp-foot.open { color: var(--c); }
+.pr-ring { width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
+</style>

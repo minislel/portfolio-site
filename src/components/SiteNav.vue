@@ -1,0 +1,327 @@
+<script setup>
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { useLocale } from '../utils/useLocale.js';
+
+const { t, locale, setLocale } = useLocale();
+
+const links = computed(() => [
+  { id: 'o-mnie', label: t('O mnie', 'About'), tone: 'blue' },
+  { id: 'doswiadczenie', label: t('Doświadczenie', 'Experience'), tone: 'green' },
+  { id: 'technologie', label: t('Stack', 'Stack'), tone: 'orange' },
+  { id: 'projekty', label: t('Projekty', 'Projects'), tone: 'rose' },
+  { id: 'activity-extras', label: t('Poza pracą', 'Beyond work'), tone: 'yellow' },
+]);
+
+const active = ref('');
+const scrolled = ref(false);
+const progress = ref(0);
+const menuOpen = ref(false);
+
+const listRef = ref(null);
+const itemRefs = {};
+const indicator = ref({ x: 0, w: 0, visible: false });
+
+const activeTone = computed(() => links.value.find((l) => l.id === active.value)?.tone || 'blue');
+
+function setItemRef(el, id) {
+  if (el) itemRefs[id] = el;
+}
+
+function placeIndicator() {
+  const el = itemRefs[active.value];
+  const list = listRef.value;
+  if (!el || !list) {
+    indicator.value = { ...indicator.value, visible: false };
+    return;
+  }
+  const a = el.getBoundingClientRect();
+  const b = list.getBoundingClientRect();
+  indicator.value = { x: a.left - b.left, w: a.width, visible: true };
+}
+
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    const y = window.scrollY;
+    scrolled.value = y > 24;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.value = max > 0 ? Math.min(1, y / max) : 0;
+
+    const probe = y + window.innerHeight * 0.35;
+    let current = '';
+    for (const l of links.value) {
+      const el = document.getElementById(l.id);
+      if (el && probe >= el.offsetTop) current = l.id;
+    }
+    if (current !== active.value) active.value = current;
+    ticking = false;
+  });
+}
+
+function go(id) {
+  menuOpen.value = false;
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  history.replaceState(null, '', `#${id}`);
+}
+
+function onKey(e) {
+  if (e.key === 'Escape' && menuOpen.value) menuOpen.value = false;
+}
+
+watch(menuOpen, (open) => {
+  document.documentElement.style.overflow = open ? 'hidden' : '';
+});
+watch([active, locale], () => nextTick(placeIndicator));
+
+let ro = null;
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', placeIndicator, { passive: true });
+  window.addEventListener('keydown', onKey);
+  if (listRef.value && 'ResizeObserver' in window) {
+    ro = new ResizeObserver(placeIndicator);
+    ro.observe(listRef.value);
+  }
+  onScroll();
+  // fonts change link widths
+  document.fonts?.ready.then(placeIndicator);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', onScroll);
+  window.removeEventListener('resize', placeIndicator);
+  window.removeEventListener('keydown', onKey);
+  ro?.disconnect();
+  document.documentElement.style.overflow = '';
+});
+</script>
+
+<template>
+  <header :class="['nav', 'tone-' + activeTone, { 'is-scrolled': scrolled || menuOpen }]">
+    <div class="nav-inner wrap">
+      <a href="#top" class="nav-home" :aria-label="t('Na górę strony', 'Back to top')" @click.prevent="go('top')">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M8 19V9l6 6 6-6v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+
+      <nav class="nav-links" :aria-label="t('Główna nawigacja', 'Main navigation')">
+        <ul ref="listRef">
+          <li v-for="l in links" :key="l.id">
+            <a
+              :href="'#' + l.id"
+              :ref="(el) => setItemRef(el, l.id)"
+              :class="{ 'is-active': active === l.id }"
+              :aria-current="active === l.id ? 'true' : null"
+              @click.prevent="go(l.id)"
+            >{{ l.label }}</a>
+          </li>
+        </ul>
+        <span
+          class="nav-indicator"
+          :style="{ transform: `translateX(${indicator.x}px)`, width: indicator.w + 'px', opacity: indicator.visible ? 1 : 0 }"
+          aria-hidden="true"
+        ></span>
+      </nav>
+
+      <div class="nav-right">
+        <div class="lang" role="group" :aria-label="t('Język', 'Language')">
+          <button :class="{ on: locale === 'pl' }" :aria-pressed="locale === 'pl'" @click="setLocale('pl')">PL</button>
+          <span aria-hidden="true">/</span>
+          <button :class="{ on: locale === 'en' }" :aria-pressed="locale === 'en'" @click="setLocale('en')">EN</button>
+        </div>
+        <a href="#kontakt" class="nav-cta" @click.prevent="go('kontakt')">{{ t('Kontakt', 'Contact') }}</a>
+        <button
+          class="burger"
+          :class="{ open: menuOpen }"
+          :aria-expanded="menuOpen"
+          aria-controls="mobile-menu"
+          :aria-label="menuOpen ? t('Zamknij menu', 'Close menu') : t('Otwórz menu', 'Open menu')"
+          @click="menuOpen = !menuOpen"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="nav-progress" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true"></div>
+
+    <Transition name="menu">
+      <div v-if="menuOpen" id="mobile-menu" class="m-menu">
+        <ol class="wrap">
+          <li v-for="(l, i) in links" :key="l.id" :class="'tone-' + l.tone" :style="{ '--i': i }">
+            <a :href="'#' + l.id" @click.prevent="go(l.id)">
+              <span class="m-idx mono">0{{ i + 1 }}</span>{{ l.label }}
+            </a>
+          </li>
+          <li class="tone-blue" :style="{ '--i': links.length }">
+            <a href="#kontakt" @click.prevent="go('kontakt')">
+              <span class="m-idx mono">0{{ links.length + 1 }}</span>{{ t('Kontakt', 'Contact') }}
+            </a>
+          </li>
+        </ol>
+      </div>
+    </Transition>
+  </header>
+</template>
+
+<style scoped>
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--nav-h);
+  border-bottom: 1px solid transparent;
+  transition: background-color .35s var(--ease), border-color .35s var(--ease);
+}
+.nav.is-scrolled {
+  background: rgba(13, 14, 16, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom-color: var(--line);
+}
+
+.nav-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav-home {
+  color: var(--text);
+  width: 30px;
+  height: 30px;
+  flex: none;
+  transition: color .3s;
+}
+.nav-home:hover { color: var(--accent); }
+.nav-home svg { width: 100%; height: 100%; }
+
+.nav-links { position: relative; height: 100%; display: flex; align-items: center; }
+.nav-links ul { display: flex; gap: .25rem; height: 100%; align-items: center; }
+.nav-links a {
+  display: block;
+  padding: .5rem .75rem;
+  font-size: .94rem;
+  color: var(--text-2);
+  transition: color .25s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-links a.is-active { color: var(--text); }
+
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transition: transform .5s var(--ease-out), width .5s var(--ease-out), opacity .3s, background-color .5s;
+}
+
+.nav-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.lang {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  color: var(--text-3);
+}
+.lang button {
+  color: var(--text-3);
+  padding: .3rem .15rem;
+  transition: color .2s;
+}
+.lang button:hover { color: var(--text-2); }
+.lang button.on { color: var(--text); }
+
+.nav-cta {
+  font-size: .92rem;
+  font-weight: 600;
+  padding: .5rem .9rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  transition: border-color .25s, background-color .25s;
+}
+.nav-cta:hover { border-color: var(--text-3); background: var(--surface); }
+
+.nav-progress {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: left;
+  opacity: .7;
+  transition: background-color .5s;
+}
+
+.burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  position: relative;
+}
+.burger span {
+  position: absolute;
+  left: 10px; right: 10px;
+  height: 1.5px;
+  background: var(--text);
+  transition: transform .4s var(--ease-out), top .4s var(--ease-out);
+}
+.burger span:first-child { top: 15px; }
+.burger span:last-child { top: 24px; }
+.burger.open span:first-child { top: 19.5px; transform: rotate(45deg); }
+.burger.open span:last-child { top: 19.5px; transform: rotate(-45deg); }
+
+/* Mobile menu */
+.m-menu {
+  position: fixed;
+  top: var(--nav-h);
+  left: 0; right: 0;
+  height: calc(100dvh - var(--nav-h));
+  background: var(--bg);
+  overflow-y: auto;
+  padding: 2rem 0;
+}
+.m-menu ol { display: flex; flex-direction: column; }
+.m-menu li {
+  border-bottom: 1px solid var(--line);
+  animation: m-in .6s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 45ms + 60ms);
+}
+.m-menu a {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.05rem 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.m-idx { font-size: .8rem; color: var(--accent); font-weight: 500; }
+
+@keyframes m-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.menu-enter-active, .menu-leave-active { transition: opacity .3s var(--ease); }
+.menu-enter-from, .menu-leave-to { opacity: 0; }
+
+@media (max-width: 900px) {
+  .nav-links, .nav-cta { display: none; }
+  .burger { display: block; }
+  .nav-right { gap: .75rem; }
+}
+</style>
