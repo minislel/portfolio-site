@@ -8,7 +8,20 @@ function readStored() {
   }
 }
 
-const currentLocale = ref(readStored() === 'en' ? 'en' : 'pl');
+// No saved choice → follow the browser: Polish for Polish browsers, English for everyone else.
+function detectBrowser() {
+  if (typeof navigator === 'undefined') return 'pl';
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
+  for (const l of langs) {
+    const code = String(l).toLowerCase().slice(0, 2);
+    if (code === 'pl') return 'pl';
+    if (code === 'en') return 'en';
+  }
+  return 'en';
+}
+
+const stored = readStored();
+const currentLocale = ref(stored === 'pl' || stored === 'en' ? stored : detectBrowser());
 
 if (typeof document !== 'undefined') {
   document.documentElement.lang = currentLocale.value;

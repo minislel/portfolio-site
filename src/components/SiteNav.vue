@@ -130,11 +130,20 @@ onUnmounted(() => {
       </nav>
 
       <div class="nav-right">
-        <div class="lang" role="group" :aria-label="t('Język', 'Language')">
-          <button :class="{ on: locale === 'pl' }" :aria-pressed="locale === 'pl'" @click="setLocale('pl')">PL</button>
-          <span aria-hidden="true">/</span>
-          <button :class="{ on: locale === 'en' }" :aria-pressed="locale === 'en'" @click="setLocale('en')">EN</button>
-        </div>
+        <button
+          class="lang"
+          :class="'is-' + locale"
+          type="button"
+          role="switch"
+          :aria-checked="locale === 'en'"
+          :aria-label="t('Przełącz na angielski', 'Switch to Polish')"
+          :title="locale === 'pl' ? 'English' : 'Polski'"
+          @click="setLocale(locale === 'pl' ? 'en' : 'pl')"
+        >
+          <span class="lang-thumb" aria-hidden="true"></span>
+          <span class="flag f-pl" aria-hidden="true">🇵🇱</span>
+          <span class="flag f-en" aria-hidden="true">🇬🇧</span>
+        </button>
         <a href="#kontakt" class="nav-cta" @click.prevent="go('kontakt')">{{ t('Kontakt', 'Contact') }}</a>
         <button
           class="burger"
@@ -230,21 +239,57 @@ onUnmounted(() => {
   gap: 1.25rem;
 }
 
+/* Flag glyphs from Twemoji (CC-BY 4.0, github.com/twitter/twemoji), subset to PL + GB.
+   Windows has no flag emoji of its own, it would show plain "PL" / "GB" letters. */
+@font-face {
+  font-family: 'Twemoji Flags';
+  src: url('/flags-pl-gb.woff2') format('woff2');
+  unicode-range: U+1F1E6-1F1FF;
+  font-display: swap;
+}
+
 .lang {
-  display: flex;
+  --w: 34px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--w) var(--w);
   align-items: center;
-  gap: .35rem;
-  font-family: var(--font-mono);
-  font-size: .82rem;
-  color: var(--text-3);
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color .25s;
 }
-.lang button {
-  color: var(--text-3);
-  padding: .3rem .15rem;
-  transition: color .2s;
+.lang:hover { border-color: var(--text-3); }
+.lang:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lang-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: calc(var(--w) - 6px);
+  height: calc(100% - 6px);
+  border-radius: calc(var(--r) - 3px);
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  transition: transform .45s var(--ease-out);
 }
-.lang button:hover { color: var(--text-2); }
-.lang button.on { color: var(--text); }
+.lang.is-en .lang-thumb { transform: translateX(var(--w)); }
+.flag {
+  position: relative;
+  font-family: 'Twemoji Flags', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 1.05rem;
+  line-height: 1;
+  text-align: center;
+  filter: grayscale(1);
+  opacity: .4;
+  transition: filter .35s, opacity .35s;
+}
+.lang.is-pl .f-pl,
+.lang.is-en .f-en { filter: none; opacity: 1; }
+.lang:hover .flag { opacity: .75; }
+.lang.is-pl:hover .f-pl,
+.lang.is-en:hover .f-en { opacity: 1; }
 
 .nav-cta {
   font-size: .92rem;
