@@ -11,7 +11,7 @@ const tiers = computed(() => [
     level: 3,
     title: t('Na co dzień', 'Daily drivers'),
     desc: t('Używam ich regularnie, także produkcyjnie.', 'I use these regularly, in production too.'),
-    techs: ['C# / .NET', 'ASP.NET', 'Git', 'Docker', 'Hangfire', 'Linux', 'Hardware', 'Jira', 'Confluence', 'Bitbucket', 'Google Antigravity'],
+    techs: ['C# / .NET', 'ASP.NET', 'Git', 'Docker', 'Hangfire', 'Linux', 'Hardware', 'Jira', 'Confluence', 'Bitbucket', 'Google Antigravity', 'Claude'],
   },
   {
     level: 2,

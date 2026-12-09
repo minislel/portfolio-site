@@ -12,7 +12,7 @@ jobs:
       # Vite 8 needs Node 20.19+ / 22.12+; full image has git for checkout
       image: node:22-bookworm
       volumes:
-        # PODMIEŃ lewą stronę na ścieżkę na TrueNASie, z której nginx serwuje stronę.
+        # Folder na TrueNASie, z którego nginx serwuje stronę.
         # Ta sama ścieżka musi być w configu runnera: container.valid_volumes
         - /mnt/numeroUno/apps/nginx:/deploy
 

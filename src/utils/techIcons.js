@@ -16,6 +16,7 @@ export const techSvgMarkup = {
   'JavaScript (ES6+)': `<svg viewBox="0 0 24 24" width="18" height="18"><rect x="2" y="2" width="20" height="20" rx="3" fill="#f7df1e"/><text x="7" y="16" font-size="11" font-weight="bold" fill="#000000">JS</text></svg>`,
   'Flutter': `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M14 3l-8 8 3 3 8-8V3h-3z" fill="#02569b"/><path d="M14 13l-4 4 4 4h3l-4-4 4-4h-3z" fill="#0175c2"/><path d="M10 17l4 4h3l-4-4-3 0z" fill="#42a5f5"/></svg>`,
   'Webpack': `<svg viewBox="0 0 24 24" width="18" height="18"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" fill="none" stroke="#1c78c0" stroke-width="2"/><polygon points="12 6 17 9 17 15 12 18 7 15 7 9 12 6" fill="#1c78c0"/></svg>`,
+  'Claude': `<svg viewBox="0 0 24 24" width="18" height="18"><g stroke="#d97757" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></g></svg>`,
   'Google Antigravity': `<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="#4285f4" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#ea4335"/><path d="M12 3a9 9 0 0 1 9 9" stroke="#fbbc05" stroke-width="2" fill="none"/></svg>`,
   'Datadog': `<img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/svg/datadog.svg" style="width:18px;height:18px;object-fit:contain;" alt="Datadog"/>`,
   'Hangfire': `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2c2 4 4 6 4 10a4 4 0 0 1-8 0c0-4 2-6 4-10z" fill="#ff5e00"/></svg>`,
