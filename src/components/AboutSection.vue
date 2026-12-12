@@ -10,7 +10,6 @@ const facts = computed(() => [
   { k: t('Baza', 'Based in'), v: t('Kraków, rodzinnie okolice Krynicy-Zdroju', 'Kraków, family roots near Krynica-Zdrój') },
   { k: t('Studia', 'Studies'), v: t('Informatyka stosowana (inż.), WSEI / DSW IDEIS. Obrona wiosną 2027', 'Applied Computer Science (B.Eng.), WSEI / DSW IDEIS. The big ending in spring 2027') },
   { k: t('Języki', 'Languages'), v: t('Polski ojczysty, Angielski C1', 'Polish Native, English C1') },
-  { k: t('Poza kodem', 'Beyond code'), v: t('Elektronika, sieci, DIY. Lutuję, składam, konfiguruję, testuję… i czasem coś wybucha (dosłownie), ale to część zabawy', 'Electronics, networking, DIY. I solder, build, configure, test… and sometimes something blows up (literally), but that\'s part of the fun') },
 ]);
 
 const EMAIL = 'marcin4kt@gmail.com';

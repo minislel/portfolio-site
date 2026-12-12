@@ -9,7 +9,6 @@ import SectionHead from './SectionHead.vue';
 import { getTechIconMarkup } from '../utils/techIcons.js';
 import { useLocale } from '../utils/useLocale.js';
 import zspLogo from '../assets/zsp.webp';
-import spzozLogo from '../assets/spzoz-krynica.webp';
 import wseiLogo from '../assets/wsei.webp';
 import maximaLogo from '../assets/maxima.webp';
 
@@ -20,7 +19,6 @@ const C = {
   maxima: '#f06d8c',
   wsei: '#4cc98a',
   zsp: '#ff8a3d',
-  spzoz: '#5b8cff',
 };
 
 const branches = computed(() => [
@@ -31,10 +29,10 @@ const branches = computed(() => [
       role: t('Młodszy programista / konsultant', 'Junior Programmer / Consultant'),
       date: '09.2026 – 10.2026',
       desc: t(
-        'Zgłoszenia rozwojowe i poprawki błędów w ERP Teneum (C++ VCL, C#, Firebird SQL): logistyka, finanse, integracja z KSeF. Własne narzędzie w PowerShellu do przełączania lokalnych baz testowych na dyskach różnicowych VHDX. Git/Jira, code review i testy klienta.',
-        'Change requests and bug fixes in the Teneum ERP (C++ VCL, C#, Firebird SQL) across logistics, finance and KSeF e-invoicing. Own PowerShell tool for switching local Firebird test databases on differencing VHDX disks. Git/Jira workflow with code review and client testing.'
+        'Zgłoszenia i poprawki w ERP Teneum: logistyka, finanse, integracja z KSeF. Własne narzędzie w PowerShellu do przełączania testowych baz.',
+        'Change requests and fixes in the Teneum ERP: logistics, finance, KSeF e-invoicing. Own PowerShell tool for switching test databases.'
       ),
-      techs: ['C++ (VCL)', 'C#', 'Firebird SQL', 'PowerShell', 'KSeF'],
+      techs: ['C++ (VCL)', 'C#', 'Firebird SQL'],
       note: t('Zwolniony z powodu redukcji etatów.', 'Let go due to staff reductions.'),
       noteLink: {
         href: 'https://www.linkedin.com/in/minislel/details/recommendations/',
@@ -50,8 +48,8 @@ const branches = computed(() => [
         role: 'Junior .NET Engineer',
         date: '01.2026 – 06.2026',
         desc: t(
-          'Produkcyjny kod .NET (REST API) w międzynarodowym projekcie integracyjnym WMS dla klienta z USA. Autorska biblioteka APM w Hangfire, testy jednostkowe i udział w deploymentach.',
-          'Production .NET code (REST API) on an international WMS integration project for a US client. A custom APM library for Hangfire, unit tests and taking part in deployments.'
+          'Produkcyjny kod .NET (REST API) w międzynarodowym projekcie WMS dla klienta z USA. Własna biblioteka APM w Hangfire.',
+          'Production .NET code (REST API) on an international WMS project for a US client. A custom APM library for Hangfire.'
         ),
         techs: ['C# / .NET', 'Hangfire & APM', 'Datadog'],
       },
@@ -59,10 +57,10 @@ const branches = computed(() => [
         role: 'Software Engineer Intern',
         date: '10.2025 – 12.2025',
         desc: t(
-          'Onboarding w dużym projekcie korporacyjnym. Komercyjne REST API, Git, codzienny Scrum w międzynarodowym zespole.',
-          'Onboarding on a large enterprise project. Commercial REST API, Git, daily Scrum with an international team.'
+          'Onboarding w dużym projekcie korporacyjnym: REST API, Git, codzienny Scrum.',
+          'Onboarding on a large enterprise project: REST API, Git, daily Scrum.'
         ),
-        techs: ['C# / .NET', 'REST API', 'Git', 'Scrum / Agile'],
+        techs: ['C# / .NET', 'REST API'],
       },
     ],
     df: '10/2025', dm: '06/2026',
@@ -73,10 +71,10 @@ const branches = computed(() => [
       role: t('Informatyka stosowana (inż.)', 'Applied Computer Science (B.Eng.)'),
       date: t('10.2023 – wiosna 2027', '10.2023 – spring 2027'),
       desc: t(
-        'Studia niestacjonarne z naciskiem na inżynierię oprogramowania: web, backend (.NET/C#) i bazy danych. W samorządzie studenckim współorganizowałem hackathony i kino plenerowe oraz reprezentowałem uczelnię na targach edukacyjnych.',
-        'Part-time studies focused on software engineering: web, backend (.NET/C#) and databases. In the student council I co-organised hackathons and an open-air cinema and represented the university at education fairs.'
+        'Studia niestacjonarne: web, backend (.NET) i bazy danych. W samorządzie studenckim współorganizowałem hackathony i kino plenerowe.',
+        'Part-time studies: web, backend (.NET) and databases. In the student council I co-organised hackathons and an open-air cinema.'
       ),
-      techs: ['C# / .NET', 'ASP.NET MVC', 'OOP', 'Bazy Danych'],
+      techs: ['C# / .NET', 'ASP.NET MVC'],
     }],
     df: '10/2023',
   },
@@ -89,27 +87,14 @@ const branches = computed(() => [
         'Tu się zaczęło: rozkręcanie PC-tów, Windows Server, pierwsze linijki w PHP i C++.',
         'Where it started: taking PCs apart, Windows Server, first lines of PHP and C++.'
       ),
-      techs: ['Windows Server', 'Podstawy sieci', 'C++', 'PHP / JS'],
+      techs: ['Windows Server', 'C++'],
     }],
     df: '09/2018', dm: '05/2022',
-  },
-  {
-    key: 'spzoz', side: 'L', color: C.spzoz, branch: 'work/spzoz-internship', company: t('Szpital SPZOZ w Krynicy-Zdroju', 'SPZOZ Hospital, Krynica-Zdrój'), logo: spzozLogo,
-    entries: [{
-      role: t('Praktykant IT', 'IT Intern'),
-      date: '02.2021 – 03.2021',
-      desc: t(
-        'Helpdesk w środowisku szpitalnym, inwentaryzacja sprzętu i wsparcie użytkowników. Piktogramy i infografiki w Adobe i MS Office.',
-        'Helpdesk in a hospital environment, hardware inventory and end-user support. Pictograms and infographics in Adobe and MS Office.'
-      ),
-      techs: ['Helpdesk', 'Linux', 'Hardware', 'Adobe'],
-    }],
-    df: '02/2021', dm: '03/2021',
   },
 ]);
 
 // on a single rail the order is simply newest start first
-const MOBILE_ORDER = ['sente', 'maxima', 'wsei', 'spzoz', 'zsp'];
+const MOBILE_ORDER = ['sente', 'maxima', 'wsei', 'zsp'];
 
 const desktop = ref(true);
 const ordered = computed(() =>
@@ -172,9 +157,7 @@ function layoutDesktop() {
   p.maxima.yf = p.maxima.ym + 2 * D + h.maxima + PAD;
   p.wsei = { yf: p.maxima.yf + 60 };
   p.zsp = { ym: p.wsei.yf + 72 };
-  p.spzoz = { ym: p.zsp.ym + 44 };
-  p.spzoz.yf = p.spzoz.ym + 2 * D + Math.max(40, h.spzoz - 2 * D + PAD);
-  p.zsp.yf = Math.max(p.zsp.ym + 2 * D + h.zsp + PAD, p.spzoz.yf + 56);
+  p.zsp.yf = p.zsp.ym + 2 * D + h.zsp + PAD;
   const root = p.zsp.yf + 34;
 
   const items = branches.value.map((b) => {
@@ -594,5 +577,7 @@ h3 {
   color: var(--text-3);
 }
 .xp-foot.open { color: var(--c); }
+/* the git-flavoured footer is a desktop nicety, on a phone it is just more scrolling */
+@media (max-width: 980px) { .xp-foot { display: none; } }
 .pr-ring { width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
 </style>

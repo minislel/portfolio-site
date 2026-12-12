@@ -167,12 +167,10 @@ onUnmounted(() => {
               <span class="m-idx mono">0{{ i + 1 }}</span>{{ l.label }}
             </a>
           </li>
-          <li class="tone-blue" :style="{ '--i': links.length }">
-            <a href="#kontakt" @click.prevent="go('kontakt')">
-              <span class="m-idx mono">0{{ links.length + 1 }}</span>{{ t('Kontakt', 'Contact') }}
-            </a>
-          </li>
         </ol>
+        <div class="wrap">
+          <a href="#kontakt" class="m-cta" :style="{ '--i': links.length }" @click.prevent="go('kontakt')">{{ t('Kontakt', 'Contact') }}</a>
+        </div>
       </div>
     </Transition>
   </header>
@@ -356,6 +354,23 @@ onUnmounted(() => {
   letter-spacing: -0.02em;
 }
 .m-idx { font-size: .8rem; color: var(--accent); font-weight: 500; }
+/* contact lives inside About, so it is an action, not a numbered section */
+.m-menu .m-cta {
+  display: block;
+  margin-top: 1.75rem;
+  padding: .95rem 1rem;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  animation: m-in .6s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 45ms + 60ms);
+  transition: border-color .25s, background-color .25s;
+}
+.m-menu .m-cta:hover { border-color: var(--text-3); background: var(--surface); }
 
 @keyframes m-in {
   from { opacity: 0; transform: translateY(16px); }

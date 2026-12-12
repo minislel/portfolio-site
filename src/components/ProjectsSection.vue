@@ -3,13 +3,11 @@ import { computed } from 'vue';
 import SectionHead from './SectionHead.vue';
 import { getTechIconMarkup } from '../utils/techIcons.js';
 import { useLocale } from '../utils/useLocale.js';
-import tinderImg from '../assets/project_tinder_copilot.webp';
 import homelabImg from '../assets/project_homelab_truenas.webp';
 import dfStart from '../assets/dropflow_start.webp';
 import dfReady from '../assets/dropflow_ready.webp';
 import dfOrders from '../assets/dropflow_orders.webp';
 import dropflowIcon from '../assets/dropflow-icon.webp';
-import tinderIcon from '../assets/tinder-copilot-icon.webp';
 
 const { t } = useLocale();
 
@@ -24,8 +22,8 @@ const featured = computed(() => ({
   kind: t('SaaS · praca inżynierska', 'SaaS · engineering thesis'),
   icon: dropflowIcon,
   desc: t(
-    'Dropshipping bez technicznego progu wejścia: produkt od dostawcy (np. AliExpress) zamienia się w gotową ofertę na marketplace, a zamówienia z obu stron spływają do jednej listy. Robię to dla początkujących JDG, którzy nie chcą sklejać pięciu paneli.',
-    'Dropshipping without the technical barrier: a supplier product (e.g. from AliExpress) becomes a ready marketplace listing, and orders from both sides land in one list. Built for first-time sole traders who don\'t want to juggle five dashboards.'
+    'Dropshipping bez technicznego progu: produkt od dostawcy (np. z AliExpress) zamienia się w gotową ofertę na marketplace, a zamówienia z obu stron spływają do jednej listy.',
+    'Dropshipping without the technical barrier: a supplier product (e.g. from AliExpress) becomes a ready marketplace listing, and orders from both sides land in one list.'
   ),
   screens: [
     { src: dfReady, alt: t('DropFlow: kreator nowej oferty', 'DropFlow: new listing wizard') },
@@ -33,14 +31,12 @@ const featured = computed(() => ({
     { src: dfOrders, alt: t('DropFlow: zamówienia', 'DropFlow: orders') },
   ],
   roadmap: [
-    { s: 'done', l: t('Kanoniczny model danych + oryginalne payloady z platform', 'Canonical data model + original platform payloads') },
-    { s: 'done', l: t('Mapowanie produktów do katalogu Allegro', 'Product mapping to the Allegro catalogue') },
+    { s: 'done', l: t('Model danych i mapowanie do Allegro', 'Data model and Allegro mapping') },
     { s: 'wip', l: t('Integracje Allegro i AliExpress', 'Allegro and AliExpress integrations'), n: t('w dużej części gotowe', 'mostly done') },
-    { s: 'wip', l: t('Moduł AI do podpowiadania parametrów', 'AI module for suggesting parameters'), n: 'PoC' },
-    { s: 'todo', l: 'TikTok Shop' },
-    { s: 'todo', l: t('Przetwarzanie zdjęć produktów', 'Product image processing') },
+    { s: 'wip', l: t('Moduł AI do parametrów', 'AI module for parameters'), n: 'PoC' },
+    { s: 'todo', l: t('TikTok Shop i obróbka zdjęć', 'TikTok Shop and image processing') },
   ],
-  techs: ['C# / .NET 10', 'Clean Architecture', 'MediatR', 'Flutter', 'PostgreSQL', 'Docker'],
+  techs: ['C# / .NET 10', 'Flutter', 'PostgreSQL', 'Docker'],
 }));
 
 const doneCount = computed(() => featured.value.roadmap.filter((r) => r.s === 'done').length);
@@ -56,20 +52,7 @@ const others = computed(() => [
       'A private TrueNAS SCALE server: services in Docker containers, automated backups and remote access over VPN.'
     ),
     note: t('Ta strona jest hostowana właśnie na nim.', 'This very site is hosted on it.'),
-    techs: ['TrueNAS SCALE', 'Docker', 'Cloudflare Tunnel', 'Tailscale'],
-  },
-  {
-    title: 'Tinder Copilot',
-    kind: t('Rozszerzenie Chrome', 'Chrome extension'),
-    status: 'archived',
-    image: tinderImg,
-    icon: tinderIcon,
-    desc: t(
-      'Eksperymentalny asystent AI do rozmów w aplikacji randkowej: analizuje profil i historię czatu, podpowiada tekst jak GitHub Copilot i ocenia wiadomości w stylu szachowym (brilliant, blunder, inaccuracy).',
-      'An experimental AI assistant for dating-app chats: reads the profile and chat history, suggests text GitHub Copilot-style and rates messages chess-style (brilliant, blunder, inaccuracy).'
-    ),
-    github: 'https://github.com/minislel/TinderCopilotRewrite',
-    techs: ['TypeScript', 'LLM Integration', 'Prompt Engineering'],
+    techs: ['TrueNAS SCALE', 'Docker', 'Tailscale'],
   },
 ]);
 </script>
@@ -398,6 +381,7 @@ const others = computed(() => [
   background: var(--surface);
   aspect-ratio: 1200 / 670;
 }
+@media (max-width: 700px) { .card-media { aspect-ratio: 16 / 7; } }
 .card-media img {
   width: 100%;
   height: 100%;
@@ -418,15 +402,19 @@ const others = computed(() => [
 .card:hover .card-media img { transform: scale(1.04); }
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: clamp(1.25rem, 3vw, 2rem);
 }
+
 .card {
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--line-2);
   padding-top: 1.5rem;
   position: relative;
+}
+@media (min-width: 901px) {
+  .card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
 }
 .card::before {
   content: '';

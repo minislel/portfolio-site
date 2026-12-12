@@ -319,7 +319,7 @@ figcaption {
 @media (max-width: 860px) {
   .hero { align-items: flex-start; padding-top: calc(var(--nav-h) + 2.25rem); }
   .hero-inner { grid-template-columns: 1fr; }
-  .hero-photo { order: -1; justify-self: start; max-width: 168px; }
+  .hero-photo { order: -1; justify-self: start; width: calc(100% - 10px); max-width: 320px; }
   .photo-frame { aspect-ratio: 1; }
   .photo-frame::before { transform: translate(8px, 8px); }
   figcaption { margin-top: 1rem; }

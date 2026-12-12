@@ -11,13 +11,14 @@ const tiers = computed(() => [
     level: 3,
     title: t('Na co dzień', 'Daily drivers'),
     desc: t('Używam ich regularnie, także produkcyjnie.', 'I use these regularly, in production too.'),
-    techs: ['C# / .NET', 'ASP.NET', 'Git', 'Docker', 'Hangfire', 'Linux', 'Hardware', 'Jira', 'Confluence', 'Bitbucket', 'Google Antigravity', 'Claude'],
+    techs: ['C# / .NET', 'ASP.NET', 'Git', 'Docker', 'Hangfire', 'Linux', 'Jira', 'Google Antigravity', 'Claude'],
+    note: t('// Claude pisze szybciej, decyzje zostają moje.', '// Claude types faster, I make the calls.'),
   },
   {
     level: 2,
     title: t('Sprawdzone w projektach', 'Proven in projects'),
     desc: t('Przetestowane w moich projektach i w aplikacjach komercyjnych.', 'Tested in my own projects and in commercial apps.'),
-    techs: ['Flutter', 'PostgreSQL', 'TypeScript', 'JavaScript', 'Vue', 'Webpack', 'Datadog', 'Bitbucket Pipelines', 'TrueNAS SCALE', 'Tailscale'],
+    techs: ['Flutter', 'PostgreSQL', 'TypeScript', 'JavaScript', 'Vue', 'Datadog', 'TrueNAS SCALE', 'Tailscale'],
   },
   {
     level: 1,
@@ -53,6 +54,7 @@ const tiers = computed(() => [
               <span>{{ tech }}</span>
             </li>
           </ul>
+          <p v-if="tier.note" class="tier-note mono">{{ tier.note }}</p>
         </article>
       </div>
     </div>
@@ -121,6 +123,13 @@ li {
   transition: opacity .5s var(--ease) calc(var(--i) * 35ms + 250ms), transform .6s var(--ease-out) calc(var(--i) * 35ms + 250ms), border-color .25s;
 }
 li:hover { border-color: var(--accent); }
+.tier-note {
+  margin-top: 1.1rem;
+  font-size: .78rem;
+  line-height: 1.5;
+  color: var(--text-3);
+  text-wrap: balance;
+}
 .ico { display: flex; }
 .ico :deep(svg), .ico :deep(img) { width: 16px; height: 16px; }
 

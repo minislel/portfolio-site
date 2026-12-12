@@ -18,8 +18,6 @@
   - Enterprise software architecture onboarding, REST API implementation, Git workflows, daily Scrum in an international team.
 - **Applied Computer Science (B.Eng.) Student** @ WSEI w Krakowie (10/2023 – Spring 2027)
   - Engineering focus on web backend development, .NET/C#, databases, and active leadership in the Student Government.
-- **IT Intern** @ Szpital SPZOZ w Krynicy-Zdroju (02/2021 – 03/2021)
-  - Operational helpdesk support, Linux server administration, hardware inventory, end-user technical support.
 - **IT Technician** @ ZSP w Krynicy-Zdroju (09/2018 – 05/2022)
   - Computer assembly, Windows Server administration, networking fundamentals, initial PHP/C++ development.
 
@@ -30,9 +28,6 @@
 2. **HomeLab / Infrastructure** (Active Private Server Environment)
    - Multi-disk TrueNAS SCALE hypervisor hosting private services, Docker containerization, Cloudflare Tunnels, Tailscale mesh VPN, automated ZFS backups.
    - Note: Hosts this portfolio website.
-3. **Tinder Copilot** (Chrome Extension AI Assistant PoC)
-   - Real-time dating conversation assistant with full chat context analysis, inline text autocomplete (GitHub Copilot style), and chess-style move quality ratings.
-   - Stack: TypeScript, Chrome Extension API, LLM API integration.
 
 ## Certifications & Qualifications
 - **Anthropic Education**: Building with the Claude API, Intro to Model Context Protocol (MCP), Claude Code in Action, Intro to Agent Skills (2026)

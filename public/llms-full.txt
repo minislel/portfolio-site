@@ -28,10 +28,6 @@ Marcin Świderski is a .NET Backend Engineer and Infrastructure Builder based in
 - Specializing in software development, backend engineering, and database management.
 - Active member of the Student Government, leading event logistics, student hackathons, and technical workshops.
 
-### IT Intern | Szpital SPZOZ w Krynicy-Zdroju
-*February 2021 – March 2021*
-- Handled IT helpdesk tickets, user account provisioning, hardware diagnostic routines, and Linux terminal administration.
-
 ### IT Technician | ZSP w Krynicy-Zdroju
 *September 2018 – May 2022*
 - Hands-on hardware diagnostics, network cable crimping and rack setup, Windows Server configuration, and early programming in C++ and PHP.
@@ -42,9 +38,6 @@ An automated SaaS solution linking e-commerce marketplaces to streamline product
 
 ### HomeLab Infrastructure
 A self-hosted private server stack running TrueNAS SCALE on custom hardware (Ryzen 9 5900X, 64GB RAM). Features ZFS pool redundancy, 14+ active Docker containers, secure remote access via Tailscale and Cloudflare Tunnels, automated backup retention, and high-availability web hosting (hosting this portfolio site).
-
-### Tinder Copilot
-A Proof-of-Concept Chrome extension that embeds an AI assistant into dating app chat interfaces. Uses DOM observers and LLM context extraction to provide real-time autocomplete suggestions, conversational icebreakers, and chess-style move evaluations.
 
 ## Contact Information
 - Email: marcin4kt@gmail.com
