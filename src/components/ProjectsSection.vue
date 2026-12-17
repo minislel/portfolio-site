@@ -91,7 +91,7 @@ const others = computed(() => [
             </div>
             <h3 class="p-title">
               <img :src="featured.icon" alt="" class="p-icon" />
-              {{ featured.title }}
+              <span class="hdr">{{ featured.title }}</span>
             </h3>
             <p class="p-desc">{{ featured.desc }}</p>
 
@@ -103,7 +103,7 @@ const others = computed(() => [
               <ol>
                 <li v-for="(r, i) in featured.roadmap" :key="i" :class="'r-' + r.s" :style="{ '--i': i }">
                   <span class="box" aria-hidden="true"></span>
-                  <span class="r-l">{{ r.l }}</span>
+                  <span class="r-l"><span :class="{ hdr: r.s === 'wip' }">{{ r.l }}</span></span>
                   <span v-if="r.n" class="r-n mono">{{ r.n }}</span>
                   <span class="sr-only">{{ r.s === 'done' ? t('(gotowe)', '(done)') : r.s === 'wip' ? t('(w trakcie)', '(in progress)') : t('(w planach)', '(planned)') }}</span>
                 </li>
@@ -127,12 +127,12 @@ const others = computed(() => [
           </div>
           <div class="card-body">
             <div class="p-meta">
-              <span :class="['status', 's-' + p.status]">{{ status[p.status] }}</span>
+              <span :class="['status', 's-' + p.status]"><span :class="{ hdr: p.status !== 'archived' }">{{ status[p.status] }}</span></span>
               <span class="kind">{{ p.kind }}</span>
             </div>
             <h3 class="p-title">
               <img v-if="p.icon" :src="p.icon" alt="" class="p-icon" />
-              {{ p.title }}
+              <span class="hdr">{{ p.title }}</span>
             </h3>
             <p class="p-desc">{{ p.desc }}</p>
             <p v-if="p.note" class="p-note mono">↳ {{ p.note }}</p>
@@ -142,7 +142,7 @@ const others = computed(() => [
               </li>
             </ul>
             <a v-if="p.github" :href="p.github" target="_blank" rel="noopener noreferrer" class="u-link p-link">
-              {{ t('Kod na GitHubie', 'Code on GitHub') }} <span class="arr" aria-hidden="true">↗</span>
+              <span class="hdr">{{ t('Kod na GitHubie', 'Code on GitHub') }}</span> <span class="arr" aria-hidden="true"><span class="hdr">↗</span></span>
             </a>
           </div>
         </article>

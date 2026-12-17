@@ -14,7 +14,7 @@ defineProps({
       <span class="sh-line" aria-hidden="true"></span>
       <span v-if="hint" class="sh-hint mono">{{ hint }}</span>
     </div>
-    <h2 class="sh-title" v-reveal="80">{{ title }}</h2>
+    <h2 class="sh-title" v-reveal="80"><span class="hdr">{{ title }}</span></h2>
     <p v-if="lede" class="sh-lede" v-reveal="160">{{ lede }}</p>
   </header>
 </template>

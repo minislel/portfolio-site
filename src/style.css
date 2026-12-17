@@ -24,6 +24,9 @@
   /* each section overrides this */
   --accent: var(--blue);
 
+  /* brighter-than-#fff paint, only set on HDR screens (see the end of this file) */
+  --hdr-white: none;
+
   --font-display: 'Bricolage Grotesque', 'Hanken Grotesk', system-ui, sans-serif;
   --font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
@@ -183,4 +186,29 @@ ul, ol { list-style: none; }
     scroll-behavior: auto !important;
   }
   .reveal { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* HDR white                                                           */
+/* white-hdr.jpg is plain white plus a gain map (up to 7.5x SDR white).*/
+/* CSS colors stop at #fff, so text becomes a window onto that image.  */
+/* SDR screens skip all of this and keep --text.                       */
+/* Use .hdr on an inline span holding only white text: children with   */
+/* their own color would get a bright fringe.                          */
+/* ------------------------------------------------------------------ */
+@media screen and (dynamic-range: high) and (forced-colors: none) {
+  :root { --hdr-white: url('./assets/white-hdr.jpg'); }
+
+  .hdr {
+    /* room for glyphs that stick out of their box (tight letter-spacing) */
+    padding: .1em .08em;
+    margin: -.1em -.08em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background: #fff var(--hdr-white) center / cover;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hdr::selection { -webkit-text-fill-color: var(--bg); }
 }

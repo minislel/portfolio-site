@@ -81,12 +81,12 @@ const quests = computed(() => [
         <!-- Certificates -->
         <article class="box b-certs" v-reveal="60">
           <div class="certs-head">
-            <h3>{{ t('Certyfikaty', 'Certificates') }}</h3>
+            <h3><span class="hdr">{{ t('Certyfikaty', 'Certificates') }}</span></h3>
             <span class="count mono">{{ certs.length }}</span>
           </div>
           <ul class="certs">
             <li v-for="c in shownCerts" :key="c.title">
-              <span class="c-title">{{ c.title }}</span>
+              <span class="c-title"><span class="hdr">{{ c.title }}</span></span>
               <span class="c-meta mono">{{ c.issuer }} · {{ c.date }}</span>
             </li>
           </ul>
@@ -98,13 +98,13 @@ const quests = computed(() => [
         <!-- Sidequests -->
         <article class="box b-quests" v-reveal="80">
           <div class="certs-head">
-            <h3>Sidequests</h3>
+            <h3><span class="hdr">Sidequests</span></h3>
           </div>
           <ul class="quests">
             <li v-for="(q, i) in quests" :key="q.k" class="quest" :style="{ '--i': i }">
               <svg class="q-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="q.icon"></svg>
               <div>
-                <h4>{{ q.title }}</h4>
+                <h4><span class="hdr">{{ q.title }}</span></h4>
                 <p>{{ q.desc }}</p>
                 <a v-if="q.duo" class="duo" href="https://www.linkedin.com/in/minislel/details/languages/" target="_blank" rel="noopener noreferrer" :aria-label="`Duolingo Score ${DUO.score} / ${DUO.max}`">
                   <span class="duo-top mono"><span>Duolingo Score</span><b>{{ DUO.score }}<i>/{{ DUO.max }}</i></b></span>

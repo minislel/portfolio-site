@@ -110,14 +110,14 @@ function scrollTo(id) {
             <span
               v-for="(ch, i) in line"
               :key="i"
-              class="ch"
+              :class="['ch', { hdr: li === 0 }]"
               :style="{ '--i': i + li * 6 }"
             >{{ ch }}</span>
           </span>
         </h1>
 
         <p class="hero-role">
-          {{ t('Backend developer .NET. Buduję API, kontenery i własną infrastrukturę.', '.NET backend developer. I build APIs, containers and my own infrastructure.') }}
+          <span class="hdr">{{ t('Backend developer .NET. Buduję API, kontenery i własną infrastrukturę.', '.NET backend developer. I build APIs, containers and my own infrastructure.') }}</span>
         </p>
 
         <p class="hero-type">
@@ -133,7 +133,7 @@ function scrollTo(id) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
           <a href="/CV_Marcin_Swiderski.pdf" download="CV_Marcin_Swiderski.pdf" class="btn btn-ghost">
-            {{ t('Pobierz CV', 'Download CV') }}
+            <span class="hdr">{{ t('Pobierz CV', 'Download CV') }}</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14" /></svg>
           </a>
         </div>
@@ -231,6 +231,17 @@ function scrollTo(id) {
   gap: .85rem;
   margin-top: 2.25rem;
   animation: fade-up .9s var(--ease-out) both .95s;
+}
+
+/* HDR: the icon has to match its label, so it is cut out of the same white */
+@media screen and (dynamic-range: high) and (forced-colors: none) {
+  .btn-ghost svg {
+    --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v12M6 10l6 6 6-6M5 20h14'/%3E%3C/svg%3E");
+    background: #fff var(--hdr-white) center / cover;
+    -webkit-mask: var(--cut) center / contain no-repeat;
+    mask: var(--cut) center / contain no-repeat;
+  }
+  .btn-ghost svg path { visibility: hidden; }
 }
 
 /* Photo */

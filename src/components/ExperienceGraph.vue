@@ -392,13 +392,13 @@ onUnmounted(() => {
             </span>
             <div class="xp-title">
               <span class="xp-branch mono">{{ b.branch }}</span>
-              <h3>{{ b.company }}</h3>
+              <h3><span class="hdr">{{ b.company }}</span></h3>
             </div>
           </header>
 
           <div v-for="(e, i) in b.entries" :key="i" class="xp-entry">
             <div class="xp-role-row">
-              <span class="xp-role">{{ e.role }}</span>
+              <span class="xp-role"><span class="hdr">{{ e.role }}</span></span>
               <span class="xp-date mono">{{ e.date }}</span>
             </div>
             <p class="xp-desc">{{ e.desc }}</p>
@@ -529,7 +529,7 @@ onUnmounted(() => {
 .xp-logo {
   width: 44px; height: 44px; flex: none;
   border-radius: var(--r);
-  background: #f4f3ef;
+  background: #f4f3ef var(--hdr-white) center / cover;
   display: grid; place-items: center;
   padding: 5px;
   overflow: hidden;

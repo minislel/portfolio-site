@@ -45,13 +45,13 @@ const tiers = computed(() => [
             <div class="meter" :aria-label="`${tier.level}/3`">
               <span v-for="n in 3" :key="n" :class="{ on: n <= tier.level }" :style="{ '--n': n }"></span>
             </div>
-            <h3>{{ tier.title }}</h3>
+            <h3><span class="hdr">{{ tier.title }}</span></h3>
             <p>{{ tier.desc }}</p>
           </header>
           <ul>
             <li v-for="(tech, i) in tier.techs" :key="tech" :style="{ '--i': i }">
               <span class="ico" v-html="getTechIconMarkup(tech)"></span>
-              <span>{{ tech }}</span>
+              <span class="hdr">{{ tech }}</span>
             </li>
           </ul>
           <p v-if="tier.note" class="tier-note mono">{{ tier.note }}</p>

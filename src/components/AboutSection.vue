@@ -45,36 +45,35 @@ const ICONS = {
       <div class="about">
         <div class="statement" v-reveal>
           <p>
-            {{ t('Zero lania wody.', 'No fluff.') }}
-            <span class="dim">{{ t('Wolę po prostu cieszyć się tym, co robię, niż pisać o „pasji do programowania”.', 'I\'d rather enjoy what I do than write about my "passion for programming".') }}</span>
+            <span class="hdr">{{ t('Zero lania wody.', 'No fluff.') }}</span>{{ ' ' }}<span class="dim">{{ t('Wolę po prostu cieszyć się tym, co robię, niż pisać o „pasji do programowania”.', 'I\'d rather enjoy what I do than write about my "passion for programming".') }}</span>
           </p>
         </div>
 
         <dl class="facts">
           <div v-for="(f, i) in facts" :key="f.k" class="fact" v-reveal="i * 70">
             <dt class="mono">{{ f.k }}</dt>
-            <dd>{{ f.v }}</dd>
+            <dd><span class="hdr">{{ f.v }}</span></dd>
           </div>
         </dl>
       </div>
 
       <div id="kontakt" class="contact" v-reveal>
         <div class="ct-head">
-          <h3>{{ t('Kontakt i sociale', 'Contact & socials') }}</h3>
+          <h3><span class="hdr">{{ t('Kontakt i sociale', 'Contact & socials') }}</span></h3>
           <p>{{ t('Masz ofertę, projekt albo pytanie? Najszybciej złapiesz mnie mailowo.', 'Got an offer, a project or a question? Email is the fastest way to reach me.') }}</p>
         </div>
         <ul class="ct-grid">
           <li>
             <a class="tile" href="https://github.com/minislel" target="_blank" rel="noopener noreferrer">
               <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" v-html="ICONS.github"></svg></span>
-              <span class="txt"><span class="lbl">GitHub</span><span class="val mono">minislel</span></span>
+              <span class="txt"><span class="lbl"><span class="hdr">GitHub</span></span><span class="val mono">minislel</span></span>
               <span class="arr" aria-hidden="true">↗</span>
             </a>
           </li>
           <li>
             <a class="tile" href="https://linkedin.com/in/minislel" target="_blank" rel="noopener noreferrer">
               <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" v-html="ICONS.linkedin"></svg></span>
-              <span class="txt"><span class="lbl">LinkedIn</span><span class="val mono">minislel</span></span>
+              <span class="txt"><span class="lbl"><span class="hdr">LinkedIn</span></span><span class="val mono">minislel</span></span>
               <span class="arr" aria-hidden="true">↗</span>
             </a>
           </li>
@@ -82,7 +81,7 @@ const ICONS = {
             <div class="tile tile-mail">
               <a class="mail-link" :href="'mailto:' + EMAIL">
                 <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.mail"></svg></span>
-                <span class="txt"><span class="lbl">E-mail</span><span class="val mono">{{ EMAIL }}</span></span>
+                <span class="txt"><span class="lbl"><span class="hdr">E-mail</span></span><span class="val mono">{{ EMAIL }}</span></span>
               </a>
               <button class="copy mono" :class="copyState" type="button" @click="copyEmail" aria-live="polite">
                 <template v-if="copyState === 'copied'">{{ t('skopiowano', 'copied') }}</template>
@@ -94,7 +93,7 @@ const ICONS = {
           <li>
             <a class="tile" href="/CV_Marcin_Swiderski.pdf" download="CV_Marcin_Swiderski.pdf">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.cv"></svg></span>
-              <span class="txt"><span class="lbl">{{ t('Pobierz CV', 'Download CV') }}</span><span class="val mono">PDF</span></span>
+              <span class="txt"><span class="lbl"><span class="hdr">{{ t('Pobierz CV', 'Download CV') }}</span></span><span class="val mono">PDF</span></span>
               <span class="arr" aria-hidden="true">↓</span>
             </a>
           </li>

@@ -13,7 +13,7 @@ function toTop() {
         © {{ new Date().getFullYear() }} Marcin Świderski
         <span class="trailer mono" tabindex="0">
           Co-Authored-By: Claude
-          <span class="tip" role="tooltip">{{ t('Większość commitów przeszła przez ten czat. Należało się.', 'Most commits went through that chat. Credit where it is due.') }}</span>
+          <span class="tip" role="tooltip"><span class="hdr">{{ t('Większość commitów przeszła przez ten czat. Należało się.', 'Most commits went through that chat. Credit where it is due.') }}</span></span>
         </span>
       </span>
       <span>{{ t('Vue 3 + Vite · hostowane na moim HomeLabie', 'Vue 3 + Vite · hosted on my HomeLab') }}</span>

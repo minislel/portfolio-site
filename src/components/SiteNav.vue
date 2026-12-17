@@ -119,7 +119,7 @@ onUnmounted(() => {
               :class="{ 'is-active': active === l.id }"
               :aria-current="active === l.id ? 'true' : null"
               @click.prevent="go(l.id)"
-            >{{ l.label }}</a>
+            ><span :class="{ hdr: active === l.id }">{{ l.label }}</span></a>
           </li>
         </ul>
         <span
@@ -144,7 +144,7 @@ onUnmounted(() => {
           <span class="flag f-pl" aria-hidden="true">🇵🇱</span>
           <span class="flag f-en" aria-hidden="true">🇬🇧</span>
         </button>
-        <a href="#kontakt" class="nav-cta" @click.prevent="go('kontakt')">{{ t('Kontakt', 'Contact') }}</a>
+        <a href="#kontakt" class="nav-cta" @click.prevent="go('kontakt')"><span class="hdr">{{ t('Kontakt', 'Contact') }}</span></a>
         <button
           class="burger"
           :class="{ open: menuOpen }"
@@ -164,12 +164,12 @@ onUnmounted(() => {
         <ol class="wrap">
           <li v-for="(l, i) in links" :key="l.id" :class="'tone-' + l.tone" :style="{ '--i': i }">
             <a :href="'#' + l.id" @click.prevent="go(l.id)">
-              <span class="m-idx mono">0{{ i + 1 }}</span>{{ l.label }}
+              <span class="m-idx mono">0{{ i + 1 }}</span><span class="hdr">{{ l.label }}</span>
             </a>
           </li>
         </ol>
         <div class="wrap">
-          <a href="#kontakt" class="m-cta" :style="{ '--i': links.length }" @click.prevent="go('kontakt')">{{ t('Kontakt', 'Contact') }}</a>
+          <a href="#kontakt" class="m-cta" :style="{ '--i': links.length }" @click.prevent="go('kontakt')"><span class="hdr">{{ t('Kontakt', 'Contact') }}</span></a>
         </div>
       </div>
     </Transition>
@@ -208,6 +208,23 @@ onUnmounted(() => {
 }
 .nav-home:hover { color: var(--accent); }
 .nav-home svg { width: 100%; height: 100%; }
+
+@media screen and (dynamic-range: high) and (forced-colors: none) {
+  .nav-home:not(:hover) svg {
+    --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Crect x='1' y='1' width='26' height='26' rx='6' stroke-width='1.5'/%3E%3Cpath d='M8 19V9l6 6 6-6v10' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background: #fff var(--hdr-white) center / cover;
+    -webkit-mask: var(--cut) center / contain no-repeat;
+    mask: var(--cut) center / contain no-repeat;
+  }
+  .nav-home:not(:hover) svg > * { visibility: hidden; }
+
+  /* HDR text scrolling underneath would shine through the 94% background */
+  .nav.is-scrolled {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 
 .nav-links { position: relative; height: 100%; display: flex; align-items: center; }
 .nav-links ul { display: flex; gap: .25rem; height: 100%; align-items: center; }
@@ -319,7 +336,7 @@ onUnmounted(() => {
   position: absolute;
   left: 10px; right: 10px;
   height: 1.5px;
-  background: var(--text);
+  background: var(--text) var(--hdr-white) center / cover;
   transition: transform .4s var(--ease-out), top .4s var(--ease-out);
 }
 .burger span:first-child { top: 15px; }
