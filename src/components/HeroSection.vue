@@ -110,14 +110,14 @@ function scrollTo(id) {
             <span
               v-for="(ch, i) in line"
               :key="i"
-              :class="['ch', { hdr: li === 0 }]"
+              class="ch hdr"
               :style="{ '--i': i + li * 6 }"
             >{{ ch }}</span>
           </span>
         </h1>
 
         <p class="hero-role">
-          <span class="hdr">{{ t('Backend developer .NET. Buduję API, kontenery i własną infrastrukturę.', '.NET backend developer. I build APIs, containers and my own infrastructure.') }}</span>
+          {{ t('Backend developer .NET. Buduję API, kontenery i własną infrastrukturę.', '.NET backend developer. I build APIs, containers and my own infrastructure.') }}
         </p>
 
         <p class="hero-type">
@@ -188,12 +188,13 @@ function scrollTo(id) {
   line-height: .9;
   letter-spacing: -0.05em;
   margin-left: -0.04em;
+  color: #fff;
 }
-.line { display: block; overflow: hidden; padding-bottom: .06em; }
-.line:last-child { color: var(--text-2); }
+/* top padding keeps the accent of Ś inside the clipped box */
+.line { display: block; overflow: hidden; padding: .1em 0 .06em; margin-top: -.1em; }
 .ch {
   display: inline-block;
-  transform: translateY(105%);
+  transform: translateY(115%);
   animation: rise .95s var(--ease-out) both;
   animation-delay: calc(var(--i) * 32ms + 180ms);
 }
@@ -203,7 +204,7 @@ function scrollTo(id) {
   margin-top: 2rem;
   max-width: 34ch;
   font-size: clamp(1.1rem, 1.8vw, 1.3rem);
-  color: var(--text);
+  color: #fff;
   animation: fade-up .9s var(--ease-out) both .75s;
 }
 
