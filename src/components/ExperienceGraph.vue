@@ -529,7 +529,7 @@ onUnmounted(() => {
 .xp-logo {
   width: 44px; height: 44px; flex: none;
   border-radius: var(--r);
-  background: #f4f3ef var(--hdr-white) center / cover;
+  background: #f4f3ef var(--hdr-white) center / cover no-repeat;
   display: grid; place-items: center;
   padding: 5px;
   overflow: hidden;

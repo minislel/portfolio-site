@@ -238,7 +238,7 @@ function scrollTo(id) {
 @media screen and (dynamic-range: high) and (forced-colors: none) {
   .btn-ghost svg {
     --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v12M6 10l6 6 6-6M5 20h14'/%3E%3C/svg%3E");
-    background: #fff var(--hdr-white) center / cover;
+    background: #fff var(--hdr-white) center / cover no-repeat;
     -webkit-mask: var(--cut) center / contain no-repeat;
     mask: var(--cut) center / contain no-repeat;
   }

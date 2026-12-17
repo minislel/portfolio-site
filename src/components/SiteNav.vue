@@ -212,7 +212,7 @@ onUnmounted(() => {
 @media screen and (dynamic-range: high) and (forced-colors: none) {
   .nav-home:not(:hover) svg {
     --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Crect x='1' y='1' width='26' height='26' rx='6' stroke-width='1.5'/%3E%3Cpath d='M8 19V9l6 6 6-6v10' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background: #fff var(--hdr-white) center / cover;
+    background: #fff var(--hdr-white) center / cover no-repeat;
     -webkit-mask: var(--cut) center / contain no-repeat;
     mask: var(--cut) center / contain no-repeat;
   }
@@ -336,7 +336,7 @@ onUnmounted(() => {
   position: absolute;
   left: 10px; right: 10px;
   height: 1.5px;
-  background: var(--text) var(--hdr-white) center / cover;
+  background: var(--text) var(--hdr-white) center / cover no-repeat;
   transition: transform .4s var(--ease-out), top .4s var(--ease-out);
 }
 .burger span:first-child { top: 15px; }
