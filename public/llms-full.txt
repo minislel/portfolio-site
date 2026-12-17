@@ -11,6 +11,13 @@ Marcin Świderski is a .NET Backend Engineer and Infrastructure Builder based in
 - **Practices**: Clean Architecture, Object-Oriented Programming (OOP), SOLID Principles, Prompt Engineering, LLM Integration, Agile/Scrum
 
 ## Career Timeline
+### Junior Programmer / Consultant | Sente S.A.
+*September 2026 – October 2026*
+- Implemented client change requests and bug fixes in the Teneum ERP using C++ (VCL), C# and Firebird SQL.
+- Worked on features in the logistics, finance and KSeF e-invoicing modules.
+- Designed and built an internal PowerShell tool for switching local test Firebird databases on differencing VHDX disks.
+- Followed a Git/Jira workflow with code review and client testing.
+
 ### Junior .NET Engineer | Maxima Consulting
 *January 2026 – June 2026*
 - Developed high-performance REST APIs in .NET for an international Warehouse Management System (WMS) integration project supporting a US client.

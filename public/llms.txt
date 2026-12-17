@@ -11,6 +11,9 @@
 - Live Website: https://portfolio.minislel.xyz/
 
 ## Professional Experience
+- **Junior Programmer / Consultant** @ Sente S.A. (09/2026 – 10/2026)
+  - Change requests and bug fixes in the Teneum ERP (C++ VCL, C#, Firebird SQL): logistics, finance and KSeF e-invoicing modules.
+  - Built an internal PowerShell tool for switching local test databases.
 - **Junior .NET Engineer** @ Maxima Consulting (01/2026 – 06/2026)
   - Developed production-grade .NET REST APIs in a cross-border integration project for a US-based client (Warehouse Management System).
   - Authored a custom APM library in Hangfire, configured Datadog tracing, wrote unit test suites, and managed deployments.
