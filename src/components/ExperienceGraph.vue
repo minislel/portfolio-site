@@ -12,6 +12,7 @@ import zspLogo from '../assets/zsp.webp';
 import spzozLogo from '../assets/spzoz-krynica.webp';
 import wseiLogo from '../assets/wsei.webp';
 import maximaLogo from '../assets/maxima.webp';
+import senteLogo from '../assets/sente.webp';
 
 const { t, locale } = useLocale();
 
@@ -25,8 +26,7 @@ const C = {
 
 const branches = computed(() => [
   {
-    key: 'sente', side: 'L', color: C.sente, branch: 'work/sente', company: 'Sente S.A.',
-    icon: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>',
+    key: 'sente', side: 'L', color: C.sente, branch: 'work/sente', company: 'Sente S.A.', logo: senteLogo, wide: true,
     entries: [{
       role: t('Młodszy programista / konsultant', 'Junior Programmer / Consultant'),
       date: '09.2026 – 10.2026',
