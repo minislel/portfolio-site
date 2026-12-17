@@ -9,6 +9,7 @@ import SectionHead from './SectionHead.vue';
 import { getTechIconMarkup } from '../utils/techIcons.js';
 import { useLocale } from '../utils/useLocale.js';
 import zspLogo from '../assets/zsp.webp';
+import spzozLogo from '../assets/spzoz-krynica.webp';
 import wseiLogo from '../assets/wsei.webp';
 import maximaLogo from '../assets/maxima.webp';
 
@@ -19,6 +20,7 @@ const C = {
   maxima: '#f06d8c',
   wsei: '#4cc98a',
   zsp: '#ff8a3d',
+  spzoz: '#5b8cff',
 };
 
 const branches = computed(() => [
@@ -91,9 +93,23 @@ const branches = computed(() => [
     }],
     df: '09/2018', dm: '05/2022',
   },
+  {
+    // desktop only: fills the empty left side next to zsp, not in MOBILE_ORDER
+    key: 'spzoz', side: 'L', color: C.spzoz, branch: 'work/spzoz-internship', company: t('Szpital SPZOZ w Krynicy-Zdroju', 'SPZOZ Hospital, Krynica-Zdrój'), logo: spzozLogo,
+    entries: [{
+      role: t('Praktykant IT', 'IT Intern'),
+      date: '02.2021 – 03.2021',
+      desc: t(
+        'Helpdesk w środowisku szpitalnym, inwentaryzacja sprzętu i wsparcie użytkowników. Piktogramy i infografiki w Adobe i MS Office.',
+        'Helpdesk in a hospital environment, hardware inventory and end-user support. Pictograms and infographics in Adobe and MS Office.'
+      ),
+      techs: ['Helpdesk', 'Linux', 'Hardware', 'Adobe'],
+    }],
+    df: '02/2021', dm: '03/2021',
+  },
 ]);
 
-// on a single rail the order is simply newest start first
+// on a single rail the order is simply newest start first; spzoz is left out to save scrolling
 const MOBILE_ORDER = ['sente', 'maxima', 'wsei', 'zsp'];
 
 const desktop = ref(true);
@@ -157,7 +173,9 @@ function layoutDesktop() {
   p.maxima.yf = p.maxima.ym + 2 * D + h.maxima + PAD;
   p.wsei = { yf: p.maxima.yf + 60 };
   p.zsp = { ym: p.wsei.yf + 72 };
-  p.zsp.yf = p.zsp.ym + 2 * D + h.zsp + PAD;
+  p.spzoz = { ym: p.zsp.ym + 44 };
+  p.spzoz.yf = p.spzoz.ym + 2 * D + Math.max(40, h.spzoz - 2 * D + PAD);
+  p.zsp.yf = Math.max(p.zsp.ym + 2 * D + h.zsp + PAD, p.spzoz.yf + 56);
   const root = p.zsp.yf + 34;
 
   const items = branches.value.map((b) => {
