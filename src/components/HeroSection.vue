@@ -7,8 +7,24 @@ import { EMAIL, GITHUB, LINKEDIN, ICONS } from '../utils/contact.js';
 const links = [
   { label: 'GitHub', value: 'minislel', href: GITHUB, icon: ICONS.github, ext: true },
   { label: 'LinkedIn', value: 'minislel', href: LINKEDIN, icon: ICONS.linkedin, ext: true },
-  { label: 'E-mail', value: EMAIL, href: 'mailto:' + EMAIL, icon: ICONS.mail },
+  { label: 'E-mail', value: EMAIL, href: 'mailto:' + EMAIL, icon: ICONS.mail, copy: true },
 ];
+
+// e-mail copies on click; if the clipboard is not available the mailto link just opens
+const copied = ref(false);
+let copiedTimer = null;
+async function copyEmail(e) {
+  if (!navigator.clipboard) return;
+  e.preventDefault();
+  try {
+    await navigator.clipboard.writeText(EMAIL);
+    copied.value = true;
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => { copied.value = false; }, 2000);
+  } catch {
+    window.location.href = 'mailto:' + EMAIL;
+  }
+}
 import { prefersReducedMotion } from '../utils/reveal.js';
 import avatar1 from '../assets/avatar_1.webp';
 import avatar2 from '../assets/avatar_2.webp';
@@ -174,11 +190,21 @@ function scrollTo(id) {
               :href="l.href"
               :target="l.ext ? '_blank' : null"
               :rel="l.ext ? 'noopener noreferrer' : null"
-              :aria-label="`${l.label}: ${l.value}`"
+              :aria-label="l.copy ? t(`Skopiuj adres e-mail: ${l.value}`, `Copy e-mail address: ${l.value}`) : `${l.label}: ${l.value}`"
+              @click="l.copy && copyEmail($event)"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="l.icon"></svg>
-              <span class="ib-txt" aria-hidden="true"><b>{{ l.label }}</b><span class="mono">{{ l.value }}</span></span>
+              <span class="ib-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="l.icon"></svg>
+                <span class="ib-txt" aria-hidden="true">
+                  <b>{{ l.label }}</b>
+                  <span class="ib-val mono" :class="{ 'is-copied': l.copy && copied }">
+                    <span class="v">{{ l.value }}</span>
+                    <span v-if="l.copy" class="c">{{ t('skopiowano', 'copied') }}</span>
+                  </span>
+                </span>
+              </span>
             </a>
+            <span class="sr-only" aria-live="polite">{{ copied ? t('Skopiowano adres e-mail', 'E-mail address copied') : '' }}</span>
           </div>
         </div>
       </div>
@@ -291,9 +317,13 @@ function scrollTo(id) {
   animation: fade-up .9s var(--ease-out) both .95s;
 }
 /* GitHub, LinkedIn, e-mail: square icon buttons that slide open on hover to show the
-   handle. The 0fr -> 1fr grid column is what lets the width animate to its content. */
-.hero-links { display: flex; gap: .5rem; align-items: center; }
-.icon-btn {
+   handle. The 0fr -> 1fr grid column is what lets the width animate to its content.
+   The gap between them is padding of the link itself, so moving the mouse from one
+   to the next never passes over dead space and nothing folds up on the way. */
+.hero-links { display: flex; align-items: center; }
+.icon-btn { display: flex; padding-right: .5rem; }
+.icon-btn:last-of-type { padding-right: 0; }
+.ib-box {
   display: inline-grid;
   grid-template-columns: 20px 0fr;
   align-items: center;
@@ -308,7 +338,7 @@ function scrollTo(id) {
     grid-template-columns .4s var(--ease-out), column-gap .4s var(--ease-out), padding .4s var(--ease-out),
     color .25s, border-color .25s, background-color .25s, transform .25s var(--ease);
 }
-.icon-btn svg { width: 20px; height: 20px; }
+.ib-box svg { width: 20px; height: 20px; }
 .ib-txt {
   display: flex;
   flex-direction: column;
@@ -318,10 +348,15 @@ function scrollTo(id) {
   line-height: 1.2;
 }
 .ib-txt b { font-size: .84rem; font-weight: 600; color: var(--text); }
-.ib-txt .mono { font-size: .72rem; color: var(--text-3); }
-.icon-btn:active { transform: translateY(1px); }
+/* address and "copied" share one cell, so the tile keeps its width when they swap */
+.ib-val { display: grid; font-size: .72rem; color: var(--text-3); }
+.ib-val > * { grid-area: 1 / 1; transition: opacity .2s, transform .25s var(--ease-out); }
+.ib-val .c { color: var(--green); opacity: 0; transform: translateY(60%); }
+.ib-val.is-copied .v { opacity: 0; transform: translateY(-60%); }
+.ib-val.is-copied .c { opacity: 1; transform: none; }
+.icon-btn:active .ib-box { transform: translateY(1px); }
 @media (hover: hover) {
-  .icon-btn:hover, .icon-btn:focus-visible {
+  .icon-btn:hover .ib-box, .icon-btn:focus-visible .ib-box {
     grid-template-columns: 20px 1fr;
     column-gap: .65rem;
     padding-right: 16px;
@@ -330,6 +365,9 @@ function scrollTo(id) {
     background: var(--surface);
   }
 }
+.icon-btn:focus-visible { outline: none; }
+.icon-btn:focus-visible .ib-box { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* not enough room next to the main buttons for a tile to open: give the links their own row */
 @media (max-width: 1139px) {
   .hero-links { flex-basis: 100%; }
@@ -476,6 +514,7 @@ figcaption {
   .hero-actions .btn { flex: 1 1 100%; justify-content: center; }
   .hero-links { flex: 1 1 100%; }
   .icon-btn { flex: 1; }
+  .ib-box { width: 100%; }
   .hero-scroll { display: none; }
 }
 </style>
