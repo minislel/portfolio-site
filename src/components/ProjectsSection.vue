@@ -342,7 +342,7 @@ const others = computed(() => [
   position: absolute;
   left: 3.5px; top: 0.5px;
   width: 4px; height: 8px;
-  border: solid #0d0e10;
+  border: solid var(--bg);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -364,7 +364,8 @@ const others = computed(() => [
   margin-left: auto;
   font-size: .7rem;
   color: var(--yellow);
-  border: 1px solid rgba(242, 201, 76, .35);
+  border: 1px solid var(--yellow);
+  border-color: color-mix(in srgb, var(--yellow) 35%, transparent);
   border-radius: 3px;
   padding: .05rem .4rem;
   white-space: nowrap;

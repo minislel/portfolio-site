@@ -3,23 +3,56 @@
 /* Graphite base, one accent per section, small radii, no glow.       */
 /* ------------------------------------------------------------------ */
 
+/* Colour tokens are registered so the browser can animate them: switching the theme
+   (useTheme.js) eases every colour over --theme-ms instead of jumping. Text uses a
+   steeper curve than backgrounds, so the two pass each other quickly mid-way and the
+   page never sits at grey-on-grey. Browsers without @property simply switch. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #0d0e10; }
+@property --bg-2 { syntax: '<color>'; inherits: true; initial-value: #121316; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #16181b; }
+@property --surface-2 { syntax: '<color>'; inherits: true; initial-value: #1c1e22; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #25272c; }
+@property --line-2 { syntax: '<color>'; inherits: true; initial-value: #34373d; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #ecebe6; }
+@property --text-2 { syntax: '<color>'; inherits: true; initial-value: #a9a8a2; }
+@property --text-3 { syntax: '<color>'; inherits: true; initial-value: #74746f; }
+@property --text-max { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --blue { syntax: '<color>'; inherits: true; initial-value: #5b8cff; }
+@property --green { syntax: '<color>'; inherits: true; initial-value: #4cc98a; }
+@property --orange { syntax: '<color>'; inherits: true; initial-value: #ff8a3d; }
+@property --rose { syntax: '<color>'; inherits: true; initial-value: #f06d8c; }
+@property --yellow { syntax: '<color>'; inherits: true; initial-value: #f2c94c; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: #0b0c0e; }
+@property --bg-glass { syntax: '<color>'; inherits: true; initial-value: rgba(13, 14, 16, 0.94); }
+@property --logo-tile { syntax: '<color>'; inherits: true; initial-value: #f4f3ef; }
+@property --pcb-board { syntax: '<color>'; inherits: true; initial-value: #0d0e10; }
+@property --theme-p { syntax: '<number>'; inherits: true; initial-value: 0; }
+
 :root {
+  color-scheme: dark;
   --bg: #0d0e10;
   --bg-2: #121316;
   --surface: #16181b;
   --surface-2: #1c1e22;
   --line: #25272c;
   --line-2: #34373d;
-
   --text: #ecebe6;
   --text-2: #a9a8a2;
   --text-3: #74746f;
-
+  --text-max: #ffffff;
   --blue: #5b8cff;
   --green: #4cc98a;
   --orange: #ff8a3d;
   --rose: #f06d8c;
   --yellow: #f2c94c;
+  --on-accent: #0b0c0e;
+  --bg-glass: rgba(13, 14, 16, 0.94);
+  --logo-tile: #f4f3ef;
+  --pcb-board: #0d0e10;
+  --theme-p: 0;
+  --theme-ms: 1.6s;
+  --theme-ease: cubic-bezier(0.45, 0, 0.55, 1);
+  --theme-ease-text: cubic-bezier(0.8, 0, 0.2, 1);
 
   /* each section overrides this */
   --accent: var(--blue);
@@ -42,6 +75,54 @@
   --wrap: 1180px;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --nav-h: 64px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f4ef;
+  --bg-2: #eeede6;
+  --surface: #ffffff;
+  --surface-2: #f1f0ea;
+  --line: #e1dfd6;
+  --line-2: #cbc8bd;
+  --text: #16171a;
+  --text-2: #4d4c47;
+  --text-3: #67665f;
+  --text-max: #0b0c0e;
+  --blue: #2357d9;
+  --green: #0b7a48;
+  --orange: #b84a00;
+  --rose: #c22d55;
+  --yellow: #8a5f00;
+  --on-accent: #ffffff;
+  --bg-glass: rgba(245, 244, 239, 0.94);
+  --logo-tile: #ffffff;
+  --pcb-board: #dcebd9;
+  --theme-p: 1;
+}
+/* only while the switch animates, so page load and resizes never fade colours */
+:root.theme-anim {
+  transition:
+    --bg var(--theme-ms) var(--theme-ease),
+    --bg-2 var(--theme-ms) var(--theme-ease),
+    --surface var(--theme-ms) var(--theme-ease),
+    --surface-2 var(--theme-ms) var(--theme-ease),
+    --line var(--theme-ms) var(--theme-ease),
+    --line-2 var(--theme-ms) var(--theme-ease),
+    --text var(--theme-ms) var(--theme-ease-text),
+    --text-2 var(--theme-ms) var(--theme-ease-text),
+    --text-3 var(--theme-ms) var(--theme-ease-text),
+    --text-max var(--theme-ms) var(--theme-ease-text),
+    --blue var(--theme-ms) var(--theme-ease),
+    --green var(--theme-ms) var(--theme-ease),
+    --orange var(--theme-ms) var(--theme-ease),
+    --rose var(--theme-ms) var(--theme-ease),
+    --yellow var(--theme-ms) var(--theme-ease),
+    --on-accent var(--theme-ms) var(--theme-ease),
+    --bg-glass var(--theme-ms) var(--theme-ease),
+    --logo-tile var(--theme-ms) var(--theme-ease),
+    --pcb-board var(--theme-ms) var(--theme-ease),
+    --theme-p var(--theme-ms) var(--theme-ease);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,7 +151,7 @@ ul, ol { list-style: none; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; border: 2px solid var(--bg); }
-::-webkit-scrollbar-thumb:hover { background: #4a4d55; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -118,7 +199,7 @@ ul, ol { list-style: none; }
 .btn svg { width: 18px; height: 18px; transition: transform .35s var(--ease-out); }
 .btn:active { transform: translateY(1px); }
 
-.btn-primary { background: var(--accent); color: #0b0c0e; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
 .btn-primary:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
 .btn-primary:hover svg { transform: translateX(4px); }
 
@@ -200,9 +281,10 @@ ul, ol { list-style: none; }
 /* the tiled path drops the gain map, so it falls back to plain #fff.   */
 /* ------------------------------------------------------------------ */
 @media screen and (dynamic-range: high) and (forced-colors: none) {
-  :root { --hdr-white: url('./assets/white-hdr.jpg'); }
+  /* dark theme only: in light mode the text is dark, there is nothing to make brighter */
+  :root:not([data-theme='light']) { --hdr-white: url('./assets/white-hdr.jpg'); }
 
-  .hdr {
+  :root:not([data-theme='light']) .hdr {
     /* room for glyphs that stick out of their box (tight letter-spacing) */
     padding: .1em .08em;
     margin: -.1em -.08em;
@@ -213,6 +295,6 @@ ul, ol { list-style: none; }
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-  .hdr::selection { -webkit-text-fill-color: var(--bg); }
+  :root:not([data-theme='light']) .hdr::selection { -webkit-text-fill-color: var(--bg); }
 }
 

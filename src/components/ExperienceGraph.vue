@@ -17,11 +17,12 @@ import senteLogo from '../assets/sente.webp';
 const { t, locale } = useLocale();
 
 const C = {
-  sente: '#f2c94c',
-  maxima: '#f06d8c',
-  wsei: '#4cc98a',
-  zsp: '#ff8a3d',
-  spzoz: '#5b8cff',
+  // CSS variables, so the graph follows the light/dark palette
+  sente: 'var(--yellow)',
+  maxima: 'var(--rose)',
+  wsei: 'var(--green)',
+  zsp: 'var(--orange)',
+  spzoz: 'var(--blue)',
 };
 
 const branches = computed(() => [
@@ -637,11 +638,12 @@ onUnmounted(() => {
 .xp-logo {
   width: 44px; height: 44px; flex: none;
   border-radius: var(--r);
-  background: #f4f3ef var(--hdr-white) center / cover no-repeat;
+  background: var(--logo-tile) var(--hdr-white) center / cover no-repeat;
   display: grid; place-items: center;
   padding: 5px;
   overflow: hidden;
 }
+html[data-theme='light'] .xp-logo { box-shadow: inset 0 0 0 1px var(--line); }
 .xp-logo.wide { width: 74px; padding: 6px 8px; }
 .xp-logo.icon { background: transparent; border: 1px solid var(--c); color: var(--c); padding: 10px; }
 .xp-logo img, .xp-logo svg { width: 100%; height: 100%; object-fit: contain; }

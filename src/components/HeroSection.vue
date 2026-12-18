@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import PcbTraces from './PcbTraces.vue';
+import ThemeSky from './ThemeSky.vue';
 import { useLocale } from '../utils/useLocale.js';
 import { EMAIL, GITHUB, LINKEDIN, ICONS } from '../utils/contact.js';
 
@@ -151,6 +152,8 @@ function scrollTo(id) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
           {{ t('Kraków, Polska', 'Kraków, Poland') }}
         </p>
+        <div class="name-row">
+        <ThemeSky mini />
         <h1 class="hero-name" :aria-label="nameLines.join(' ')">
           <span v-for="(line, li) in nameLines" :key="line" class="line" aria-hidden="true">
             <span
@@ -161,6 +164,7 @@ function scrollTo(id) {
             >{{ ch }}</span>
           </span>
         </h1>
+        </div>
 
         <p class="hero-role">
           {{ t('Backend developer .NET. Buduję API, kontenery i własną infrastrukturę.', '.NET backend developer. I build APIs, containers and my own infrastructure.') }}
@@ -215,6 +219,7 @@ function scrollTo(id) {
       </div>
 
       <figure class="hero-photo">
+        <ThemeSky />
         <button
           class="photo-stack"
           :aria-label="t('Pokaż inne zdjęcie', 'Show another photo')"
@@ -259,6 +264,16 @@ function scrollTo(id) {
   align-items: center;
   padding: calc(var(--nav-h) + 3rem) 0 6rem;
   overflow: hidden;
+  /* the board the PCB traces sit on: page colour at night, light green by day */
+  background: var(--pcb-board);
+}
+/* the horizon the sun and moon set behind */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: var(--line-2);
 }
 
 .hero-inner {
@@ -276,7 +291,7 @@ function scrollTo(id) {
   line-height: .9;
   letter-spacing: -0.05em;
   margin-left: -0.04em;
-  color: #fff;
+  color: var(--text-max);
 }
 /* top padding keeps the accent of Ś inside the clipped box */
 .line { display: block; overflow: hidden; padding: .1em 0 .06em; margin-top: -.1em; }
@@ -292,7 +307,7 @@ function scrollTo(id) {
   margin-top: 2rem;
   max-width: 34ch;
   font-size: clamp(1.1rem, 1.8vw, 1.3rem);
-  color: #fff;
+  color: var(--text-max);
   animation: fade-up .9s var(--ease-out) both .75s;
 }
 
@@ -417,17 +432,20 @@ function scrollTo(id) {
 
 /* HDR: the icon has to match its label, so it is cut out of the same white */
 @media screen and (dynamic-range: high) and (forced-colors: none) {
-  .btn-ghost svg {
+  html:not([data-theme='light']) .btn-ghost svg {
     --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v12M6 10l6 6 6-6M5 20h14'/%3E%3C/svg%3E");
     background: #fff var(--hdr-white) center / cover no-repeat;
     -webkit-mask: var(--cut) center / contain no-repeat;
     mask: var(--cut) center / contain no-repeat;
   }
-  .btn-ghost svg path { visibility: hidden; }
+  html:not([data-theme='light']) .btn-ghost svg path { visibility: hidden; }
 }
+
+.name-row { position: relative; }
 
 /* Photo */
 .hero-photo {
+  position: relative;
   justify-self: end;
   width: 100%;
   max-width: 380px;
@@ -436,6 +454,7 @@ function scrollTo(id) {
 .photo-stack {
   display: block;
   position: relative;
+  z-index: 1; /* above the sun, which sets behind the photos */
   width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: var(--r-lg);

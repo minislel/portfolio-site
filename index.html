@@ -15,6 +15,15 @@
     <meta name="author" content="Marcin Świderski" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#0d0e10" />
+    <!-- theme before first paint: saved choice (localStorage, no cookies) or the system setting -->
+    <script>
+      try {
+        var t = localStorage.getItem('portfolio-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#dcebd9');
+      } catch (e) {}
+    </script>
 
     <!-- Canonical URL -->
     <link rel="canonical" href="https://portfolio.minislel.xyz/" />

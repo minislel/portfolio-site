@@ -1,7 +1,9 @@
 <script setup>
 // Hero backdrop: generated PCB traces (orthogonal + 45° runs, like a board
 // layout) with small signal pulses travelling along them. Static traces are
-// rendered once to an offscreen canvas; each frame only adds the pulses.
+// rendered once to offscreen canvases, one per theme (faint lines at night, gold
+// on a light green board by day); each frame blends the two by --theme-p, so the
+// board changes along with the rest of the palette, and adds the pulses.
 import { ref, onMounted, onUnmounted } from 'vue';
 import { prefersReducedMotion } from '../utils/reveal.js';
 
@@ -52,8 +54,16 @@ function buildTraces(cols, rows) {
 onMounted(() => {
   const canvas = canvasRef.value;
   const ctx = canvas.getContext('2d');
-  const still = document.createElement('canvas');
-  const sctx = still.getContext('2d');
+  const stills = { dark: document.createElement('canvas'), light: document.createElement('canvas') };
+  const LOOK = {
+    dark: { trace: 'rgba(236,235,230,0.075)', pad: 'rgba(236,235,230,0.14)', padFill: '#0d0e10', pulse: [91, 140, 255] },
+    light: { trace: 'rgba(168,122,22,0.5)', pad: 'rgba(168,122,22,0.85)', padFill: '#dcebd9', pulse: [201, 146, 22] },
+  };
+  const rootStyle = getComputedStyle(document.documentElement);
+  const themeP = () => {
+    const v = parseFloat(rootStyle.getPropertyValue('--theme-p'));
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
+  };
   const reduced = prefersReducedMotion();
 
   const GRID = 26;
@@ -62,19 +72,13 @@ onMounted(() => {
   let pulses = [];
   let raf = null;
   let visible = true;
-  let accent = '#5b8cff';
-
-  function readAccent() {
-    const v = getComputedStyle(canvas).getPropertyValue('--blue').trim();
-    if (v) accent = v;
-  }
 
   function layout() {
     const rect = canvas.parentElement.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = Math.max(1, Math.round(rect.width));
     H = Math.max(1, Math.round(rect.height));
-    for (const c of [canvas, still]) {
+    for (const c of [canvas, stills.dark, stills.light]) {
       c.width = W * dpr;
       c.height = H * dpr;
     }
@@ -96,29 +100,33 @@ onMounted(() => {
       return { pts, lens, total };
     });
 
-    // static layer
-    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sctx.clearRect(0, 0, W, H);
-    sctx.lineWidth = 1.25;
-    sctx.lineJoin = 'round';
-    sctx.lineCap = 'round';
-    sctx.strokeStyle = 'rgba(236,235,230,0.075)';
-    for (const p of paths) {
-      sctx.beginPath();
-      sctx.moveTo(p.pts[0][0], p.pts[0][1]);
-      for (let i = 1; i < p.pts.length; i++) sctx.lineTo(p.pts[i][0], p.pts[i][1]);
-      sctx.stroke();
-    }
-    // pads (via rings) at trace ends
-    for (const p of paths) {
-      for (const pt of [p.pts[0], p.pts[p.pts.length - 1]]) {
+    // static layers, one per theme
+    for (const name of ['dark', 'light']) {
+      const look = LOOK[name];
+      const sctx = stills[name].getContext('2d');
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sctx.clearRect(0, 0, W, H);
+      sctx.lineWidth = 1.25;
+      sctx.lineJoin = 'round';
+      sctx.lineCap = 'round';
+      sctx.strokeStyle = look.trace;
+      for (const p of paths) {
         sctx.beginPath();
-        sctx.arc(pt[0], pt[1], 3.2, 0, Math.PI * 2);
-        sctx.fillStyle = '#0d0e10';
-        sctx.fill();
-        sctx.strokeStyle = 'rgba(236,235,230,0.14)';
-        sctx.lineWidth = 1.25;
+        sctx.moveTo(p.pts[0][0], p.pts[0][1]);
+        for (let i = 1; i < p.pts.length; i++) sctx.lineTo(p.pts[i][0], p.pts[i][1]);
         sctx.stroke();
+      }
+      // pads (via rings) at trace ends
+      for (const p of paths) {
+        for (const pt of [p.pts[0], p.pts[p.pts.length - 1]]) {
+          sctx.beginPath();
+          sctx.arc(pt[0], pt[1], 3.2, 0, Math.PI * 2);
+          sctx.fillStyle = look.padFill;
+          sctx.fill();
+          sctx.strokeStyle = look.pad;
+          sctx.lineWidth = 1.25;
+          sctx.stroke();
+        }
       }
     }
 
@@ -170,15 +178,19 @@ onMounted(() => {
   function drawFrame(ts) {
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
     last = ts;
+    const p = themeP();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(still, 0, 0);
+    if (p < 1) { ctx.globalAlpha = 1 - p; ctx.drawImage(stills.dark, 0, 0); }
+    if (p > 0) { ctx.globalAlpha = p; ctx.drawImage(stills.light, 0, 0); }
+    ctx.globalAlpha = 1;
     if (!paths.length) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = accent;
+    const a = LOOK.dark.pulse, b = LOOK.light.pulse;
+    ctx.strokeStyle = `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(',')})`;
     for (let i = 0; i < pulses.length; i++) {
       const p = pulses[i];
       if (!p.path) { pulses[i] = newPulse(); continue; }
@@ -194,8 +206,14 @@ onMounted(() => {
     raf = requestAnimationFrame(loop);
   }
 
-  readAccent();
   layout();
+
+  // without the animation loop (reduced motion, off screen) redraw once the theme settles
+  function onTheme() {
+    if (!raf) setTimeout(() => drawFrame(performance.now()), 1700);
+    if (!raf && reduced) drawFrame(performance.now());
+  }
+  window.addEventListener('portfolio-theme', onTheme);
   if (!reduced) raf = requestAnimationFrame(loop);
 
   let resizeTimer = null;
@@ -212,6 +230,7 @@ onMounted(() => {
   io.observe(canvas);
 
   onUnmounted(() => {
+    window.removeEventListener('portfolio-theme', onTheme);
     cancelAnimationFrame(raf);
     clearTimeout(resizeTimer);
     ro.disconnect();

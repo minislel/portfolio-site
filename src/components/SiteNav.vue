@@ -187,7 +187,7 @@ onUnmounted(() => {
   transition: background-color .35s var(--ease), border-color .35s var(--ease);
 }
 .nav.is-scrolled {
-  background: rgba(13, 14, 16, 0.94);
+  background: var(--bg-glass);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom-color: var(--line);
@@ -211,13 +211,13 @@ onUnmounted(() => {
 .nav-home svg { width: 100%; height: 100%; }
 
 @media screen and (dynamic-range: high) and (forced-colors: none) {
-  .nav-home:not(:hover) svg {
+  html:not([data-theme='light']) .nav-home:not(:hover) svg {
     --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Crect x='1' y='1' width='26' height='26' rx='6' stroke-width='1.5'/%3E%3Cpath d='M8 19V9l6 6 6-6v10' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background: #fff var(--hdr-white) center / cover no-repeat;
     -webkit-mask: var(--cut) center / contain no-repeat;
     mask: var(--cut) center / contain no-repeat;
   }
-  .nav-home:not(:hover) svg > * { visibility: hidden; }
+  html:not([data-theme='light']) .nav-home:not(:hover) svg > * { visibility: hidden; }
 
   /* HDR text scrolling underneath would shine through the 94% background */
   .nav.is-scrolled {
