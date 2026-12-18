@@ -380,7 +380,8 @@ figcaption {
 @media (max-width: 860px) {
   .hero { align-items: flex-start; padding-top: calc(var(--nav-h) + 2.25rem); }
   .hero-inner { grid-template-columns: 1fr; }
-  .hero-photo { order: -1; justify-self: start; width: calc(100% - 10px); max-width: 320px; }
+  /* full width minus room for the fan and the offset outline, centred */
+  .hero-photo { order: -1; justify-self: center; width: calc(100% - 20px); max-width: 480px; }
   .photo-stack { aspect-ratio: 1; }
   .photo-stack::before { transform: translate(8px, 8px); }
   /* tighter fan, so the back photos are not cut off by the screen edge */
