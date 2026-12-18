@@ -1,8 +1,7 @@
 <script setup>
-import { computed, ref, onUnmounted } from 'vue';
+import { computed } from 'vue';
 import SectionHead from './SectionHead.vue';
 import { useLocale } from '../utils/useLocale.js';
-import { EMAIL, ICONS } from '../utils/contact.js';
 
 const { t } = useLocale();
 
@@ -13,21 +12,6 @@ const facts = computed(() => [
   { k: t('Języki', 'Languages'), v: t('Polski ojczysty, Angielski C1', 'Polish Native, English C1') },
 ]);
 
-// idle | copied | failed
-const copyState = ref('idle');
-let resetTimer = null;
-async function copyEmail() {
-  clearTimeout(resetTimer);
-  try {
-    if (!navigator.clipboard) throw new Error('no clipboard');
-    await navigator.clipboard.writeText(EMAIL);
-    copyState.value = 'copied';
-  } catch {
-    copyState.value = 'failed';
-  }
-  resetTimer = setTimeout(() => { copyState.value = 'idle'; }, 2600);
-}
-onUnmounted(() => clearTimeout(resetTimer));
 
 </script>
 
@@ -49,49 +33,6 @@ onUnmounted(() => clearTimeout(resetTimer));
             <dd><span class="hdr">{{ f.v }}</span></dd>
           </div>
         </dl>
-      </div>
-
-      <div id="kontakt" class="contact" v-reveal>
-        <div class="ct-head">
-          <h3><span class="hdr">{{ t('Kontakt i sociale', 'Contact & socials') }}</span></h3>
-          <p>{{ t('Masz ofertę, projekt albo pytanie? Najszybciej złapiesz mnie mailowo.', 'Got an offer, a project or a question? Email is the fastest way to reach me.') }}</p>
-        </div>
-        <ul class="ct-grid">
-          <li>
-            <a class="tile" href="https://github.com/minislel" target="_blank" rel="noopener noreferrer">
-              <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" v-html="ICONS.github"></svg></span>
-              <span class="txt"><span class="lbl"><span class="hdr">GitHub</span></span><span class="val mono">minislel</span></span>
-              <span class="arr" aria-hidden="true">↗</span>
-            </a>
-          </li>
-          <li>
-            <a class="tile" href="https://linkedin.com/in/minislel" target="_blank" rel="noopener noreferrer">
-              <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" v-html="ICONS.linkedin"></svg></span>
-              <span class="txt"><span class="lbl"><span class="hdr">LinkedIn</span></span><span class="val mono">minislel</span></span>
-              <span class="arr" aria-hidden="true">↗</span>
-            </a>
-          </li>
-          <li class="mail-li">
-            <div class="tile tile-mail">
-              <a class="mail-link" :href="'mailto:' + EMAIL">
-                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.mail"></svg></span>
-                <span class="txt"><span class="lbl"><span class="hdr">E-mail</span></span><span class="val mono">{{ EMAIL }}</span></span>
-              </a>
-              <button class="copy mono" :class="copyState" type="button" @click="copyEmail" aria-live="polite">
-                <template v-if="copyState === 'copied'">{{ t('skopiowano', 'copied') }}</template>
-                <template v-else-if="copyState === 'failed'">{{ t('nie wyszło', 'failed') }}</template>
-                <template v-else>{{ t('kopiuj', 'copy') }}</template>
-              </button>
-            </div>
-          </li>
-          <li>
-            <a class="tile" href="/CV_Marcin_Swiderski.pdf" download="CV_Marcin_Swiderski.pdf">
-              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.cv"></svg></span>
-              <span class="txt"><span class="lbl"><span class="hdr">{{ t('Pobierz CV', 'Download CV') }}</span></span><span class="val mono">PDF</span></span>
-              <span class="arr" aria-hidden="true">↓</span>
-            </a>
-          </li>
-        </ul>
       </div>
     </div>
   </section>
@@ -136,93 +77,8 @@ onUnmounted(() => clearTimeout(resetTimer));
 dt { color: var(--text-3); font-size: .82rem; padding-top: .2rem; }
 dd { color: var(--text); }
 
-/* ── contact card ───────────────────────────── */
-.contact {
-  margin-top: clamp(3rem, 6vw, 4.5rem);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  padding: clamp(1.4rem, 3vw, 2rem);
-}
-.ct-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; }
-.ct-head h3 {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.ct-head p { color: var(--text-2); font-size: .95rem; }
-.ct-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .75rem;
-  margin-top: 1.4rem;
-}
-.ct-grid .mail-li { grid-column: span 1; }
-.tile {
-  display: flex;
-  align-items: center;
-  gap: .85rem;
-  height: 100%;
-  padding: .9rem 1rem;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  transition: border-color .25s, background-color .25s, transform .35s var(--ease-out);
-}
-a.tile:hover, .tile-mail:hover { border-color: var(--accent); background: #25282e; }
-a.tile:hover { transform: translateY(-2px); }
-.ico {
-  width: 40px; height: 40px; flex: none;
-  display: grid; place-items: center;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-2);
-  color: var(--accent);
-}
-.ico svg { width: 20px; height: 20px; }
-.txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.lbl { font-weight: 600; }
-.val { font-size: .78rem; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.arr { color: var(--text-3); transition: transform .35s var(--ease-out), color .25s; }
-a.tile:hover .arr { color: var(--accent); transform: translate(2px, -2px); }
-
-.tile-mail { padding-right: .6rem; }
-.mail-link { display: flex; align-items: center; gap: .85rem; min-width: 0; flex: 1; }
-.copy {
-  flex: none;
-  font-size: .72rem;
-  padding: .35rem .55rem;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  color: var(--text-2);
-  transition: border-color .2s, color .2s;
-}
-.copy:hover { border-color: var(--accent); color: var(--accent); }
-.copy.copied { border-color: var(--green); color: var(--green); }
-.copy.failed { border-color: var(--yellow); color: var(--yellow); }
-
-/* one row on wide screens: the hovered tile takes more room, the others give it up.
-   No gap between items (padding instead), so the pointer never falls between tiles
-   while they move. */
-@media (min-width: 1081px) and (hover: hover) {
-  .ct-grid { display: flex; gap: 0; }
-  .ct-grid > li {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-right: .75rem;
-    transition: flex-grow .5s var(--ease-out);
-  }
-  .ct-grid > li:last-child { padding-right: 0; }
-  .ct-grid > li:hover, .ct-grid > li:focus-within { flex-grow: 1.9; }
-}
-@media (max-width: 1080px) {
-  .ct-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 860px) {
   .about { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .ct-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .fact { grid-template-columns: 1fr; gap: .25rem; }

@@ -3,6 +3,12 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import PcbTraces from './PcbTraces.vue';
 import { useLocale } from '../utils/useLocale.js';
 import { EMAIL, GITHUB, LINKEDIN, ICONS } from '../utils/contact.js';
+
+const links = [
+  { label: 'GitHub', value: 'minislel', href: GITHUB, icon: ICONS.github, ext: true },
+  { label: 'LinkedIn', value: 'minislel', href: LINKEDIN, icon: ICONS.linkedin, ext: true },
+  { label: 'E-mail', value: EMAIL, href: 'mailto:' + EMAIL, icon: ICONS.mail },
+];
 import { prefersReducedMotion } from '../utils/reveal.js';
 import avatar1 from '../assets/avatar_1.webp';
 import avatar2 from '../assets/avatar_2.webp';
@@ -160,15 +166,18 @@ function scrollTo(id) {
             <span class="hdr">{{ t('Pobierz CV', 'Download CV') }}</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14" /></svg>
           </a>
-          <div class="hero-links">
-            <a class="icon-btn" :href="GITHUB" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.github"></svg>
-            </a>
-            <a class="icon-btn" :href="LINKEDIN" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.linkedin"></svg>
-            </a>
-            <a class="icon-btn" :href="'mailto:' + EMAIL" aria-label="E-mail" :title="EMAIL">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.mail"></svg>
+          <div id="kontakt" class="hero-links">
+            <a
+              v-for="l in links"
+              :key="l.label"
+              class="icon-btn"
+              :href="l.href"
+              :target="l.ext ? '_blank' : null"
+              :rel="l.ext ? 'noopener noreferrer' : null"
+              :aria-label="`${l.label}: ${l.value}`"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="l.icon"></svg>
+              <span class="ib-txt" aria-hidden="true"><b>{{ l.label }}</b><span class="mono">{{ l.value }}</span></span>
             </a>
           </div>
         </div>
@@ -281,21 +290,50 @@ function scrollTo(id) {
   margin-top: 2.25rem;
   animation: fade-up .9s var(--ease-out) both .95s;
 }
-/* GitHub, LinkedIn, e-mail: square buttons matching the height of the main ones */
-.hero-links { display: flex; gap: .5rem; }
+/* GitHub, LinkedIn, e-mail: square icon buttons that slide open on hover to show the
+   handle. The 0fr -> 1fr grid column is what lets the width animate to its content. */
+.hero-links { display: flex; gap: .5rem; align-items: center; }
 .icon-btn {
-  display: grid;
-  place-items: center;
-  width: 48px;
+  display: inline-grid;
+  grid-template-columns: 20px 0fr;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0;
   height: 48px;
+  padding: 0 13px;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
   color: var(--text-2);
-  transition: color .25s, border-color .25s, background-color .25s, transform .25s var(--ease);
+  transition:
+    grid-template-columns .4s var(--ease-out), column-gap .4s var(--ease-out), padding .4s var(--ease-out),
+    color .25s, border-color .25s, background-color .25s, transform .25s var(--ease);
 }
 .icon-btn svg { width: 20px; height: 20px; }
-.icon-btn:hover { color: var(--text); border-color: var(--text-3); background: var(--surface); }
+.ib-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.ib-txt b { font-size: .84rem; font-weight: 600; color: var(--text); }
+.ib-txt .mono { font-size: .72rem; color: var(--text-3); }
 .icon-btn:active { transform: translateY(1px); }
+@media (hover: hover) {
+  .icon-btn:hover, .icon-btn:focus-visible {
+    grid-template-columns: 20px 1fr;
+    column-gap: .65rem;
+    padding-right: 16px;
+    color: var(--accent);
+    border-color: var(--text-3);
+    background: var(--surface);
+  }
+}
+/* not enough room next to the main buttons for a tile to open: give the links their own row */
+@media (max-width: 1139px) {
+  .hero-links { flex-basis: 100%; }
+}
 
 /* where you are, above the name: the first thing a recruiter needs after who */
 .hero-loc {
@@ -437,7 +475,7 @@ figcaption {
 @media (max-width: 480px) {
   .hero-actions .btn { flex: 1 1 100%; justify-content: center; }
   .hero-links { flex: 1 1 100%; }
-  .icon-btn { flex: 1; width: auto; }
+  .icon-btn { flex: 1; }
   .hero-scroll { display: none; }
 }
 </style>

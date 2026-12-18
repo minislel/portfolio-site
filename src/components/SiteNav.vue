@@ -64,7 +64,8 @@ function go(id) {
   menuOpen.value = false;
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // contact links live in the hero, keep them in the middle of the screen
+  el.scrollIntoView({ behavior: 'smooth', block: id === 'kontakt' ? 'center' : 'start' });
   history.replaceState(null, '', `#${id}`);
 }
 
