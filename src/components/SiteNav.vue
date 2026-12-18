@@ -2,7 +2,7 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { useLocale } from '../utils/useLocale.js';
 
-const { t, locale, setLocale } = useLocale();
+const { t, locale, uiLocale, setLocale } = useLocale();
 
 const links = computed(() => [
   { id: 'o-mnie', label: t('O mnie', 'About'), tone: 'blue' },
@@ -132,13 +132,13 @@ onUnmounted(() => {
       <div class="nav-right">
         <button
           class="lang"
-          :class="'is-' + locale"
+          :class="'is-' + uiLocale"
           type="button"
           role="switch"
-          :aria-checked="locale === 'en'"
+          :aria-checked="uiLocale === 'en'"
           :aria-label="t('Przełącz na angielski', 'Switch to Polish')"
-          :title="locale === 'pl' ? 'English' : 'Polski'"
-          @click="setLocale(locale === 'pl' ? 'en' : 'pl')"
+          :title="uiLocale === 'pl' ? 'English' : 'Polski'"
+          @click="setLocale(uiLocale === 'pl' ? 'en' : 'pl')"
         >
           <span class="lang-thumb" aria-hidden="true"></span>
           <span class="flag f-pl" aria-hidden="true">🇵🇱</span>
@@ -290,8 +290,6 @@ onUnmounted(() => {
   transition: transform .45s var(--ease-out);
 }
 .lang.is-en .lang-thumb { transform: translateX(var(--w)); }
-/* during the language crossfade the thumb slides as its own layer (see style.css) */
-.lang-thumb { view-transition-name: lang-thumb; }
 .flag {
   position: relative;
   font-family: 'Twemoji Flags', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;

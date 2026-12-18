@@ -564,7 +564,22 @@ onUnmounted(() => {
   border-radius: var(--r);
   padding: 1.4rem 1.5rem 1.1rem;
   opacity: 0;
-  transition: opacity .7s var(--ease) .45s, transform .8s var(--ease-out) .45s, border-color .3s, background-color .3s;
+  transition:
+    opacity .7s var(--ease) .45s, transform .8s var(--ease-out) .45s, border-color .3s, background-color .3s,
+    scale .55s var(--spring), translate .55s var(--spring), box-shadow .4s var(--ease);
+}
+/* hovered card pops toward you; scale/translate stay separate from the reveal transform */
+.xp.hl {
+  z-index: 2;
+  scale: 1.03;
+  translate: 0 -4px;
+  border-color: var(--line-2);
+  border-top-color: var(--c);
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .85);
+}
+.xp.hl .xp-logo { animation: logo-pop .55s var(--spring); }
+@keyframes logo-pop {
+  40% { transform: rotate(-6deg) scale(1.08); }
 }
 .xp:hover { background: var(--surface-2); border-color: var(--line-2); border-top-color: var(--c); }
 .xp.on { opacity: 1; transform: none; }

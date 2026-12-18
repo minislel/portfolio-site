@@ -1,4 +1,5 @@
-import { ref, computed, watch, nextTick } from 'vue';
+import { ref, computed, watch } from 'vue';
+import { retype } from './retype.js';
 
 function readStored() {
   try {
@@ -22,6 +23,8 @@ function detectBrowser() {
 
 const stored = readStored();
 const currentLocale = ref(stored === 'pl' || stored === 'en' ? stored : detectBrowser());
+// where the switch is heading while the text is still being retyped
+const pendingLocale = ref(null);
 
 if (typeof document !== 'undefined') {
   document.documentElement.lang = currentLocale.value;
@@ -30,18 +33,14 @@ if (typeof document !== 'undefined') {
 
 export function useLocale() {
   function setLocale(lang) {
-    if (lang === currentLocale.value) return;
+    if (lang === currentLocale.value || pendingLocale.value) return;
     const apply = () => { currentLocale.value = lang; };
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    // crossfade the whole page instead of letting the text jump; older browsers just switch
-    if (document.startViewTransition && !reduced) {
-      const root = document.documentElement;
-      root.classList.add('vt-lang');
-      document
-        .startViewTransition(() => { apply(); return nextTick(); })
-        .finished.finally(() => root.classList.remove('vt-lang'));
-    } else {
+    if (reduced || typeof requestAnimationFrame === 'undefined') {
       apply();
+    } else {
+      pendingLocale.value = lang;
+      retype(apply).finally(() => { pendingLocale.value = null; });
     }
     try {
       localStorage.setItem('portfolio-locale', lang);
@@ -55,10 +54,12 @@ export function useLocale() {
   }
 
   const locale = computed(() => currentLocale.value);
+  // for the switch itself, so it flips on click and not after the erase
+  const uiLocale = computed(() => pendingLocale.value ?? currentLocale.value);
 
   function t(plText, enText) {
     return currentLocale.value === 'pl' ? plText : enText;
   }
 
-  return { locale, setLocale, toggleLocale, t };
+  return { locale, uiLocale, setLocale, toggleLocale, t };
 }
