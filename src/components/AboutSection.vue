@@ -176,7 +176,7 @@ dd { color: var(--text); }
   border-radius: var(--r);
   transition: border-color .25s, background-color .25s, transform .35s var(--ease-out);
 }
-a.tile:hover, .tile-mail:hover { border-color: var(--accent); background: var(--surface-2); }
+a.tile:hover, .tile-mail:hover { border-color: var(--accent); background: #25282e; }
 a.tile:hover { transform: translateY(-2px); }
 .ico {
   width: 40px; height: 40px; flex: none;
@@ -207,6 +207,20 @@ a.tile:hover .arr { color: var(--accent); transform: translate(2px, -2px); }
 .copy.copied { border-color: var(--green); color: var(--green); }
 .copy.failed { border-color: var(--yellow); color: var(--yellow); }
 
+/* one row on wide screens: the hovered tile takes more room, the others give it up.
+   No gap between items (padding instead), so the pointer never falls between tiles
+   while they move. */
+@media (min-width: 1081px) and (hover: hover) {
+  .ct-grid { display: flex; gap: 0; }
+  .ct-grid > li {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-right: .75rem;
+    transition: flex-grow .5s var(--ease-out);
+  }
+  .ct-grid > li:last-child { padding-right: 0; }
+  .ct-grid > li:hover, .ct-grid > li:focus-within { flex-grow: 1.9; }
+}
 @media (max-width: 1080px) {
   .ct-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
