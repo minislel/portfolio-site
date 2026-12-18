@@ -88,6 +88,12 @@ function unlockAll() {
   locks.clear();
 }
 
+// Vue sometimes swaps the whole text node (element with a single {{ }}), so old text
+// is remembered per parent element and position, not per node
+function textChildren(el) {
+  return [...el.childNodes].filter((c) => c.nodeType === Node.TEXT_NODE);
+}
+
 function commonPrefix(a, b) {
   let i = 0;
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
@@ -118,7 +124,17 @@ export async function retype(apply) {
   document.body.setAttribute('aria-busy', 'true');
   try {
     const before = new Map();
-    for (const [, nodes] of collect()) for (const n of nodes) before.set(n, n.data);
+    for (const [, nodes] of collect()) {
+      for (const n of nodes) {
+        const p = n.parentNode;
+        if (!before.has(p)) before.set(p, textChildren(p).map((c) => c.data));
+      }
+    }
+    const oldText = (node) => {
+      const p = node.parentNode;
+      const texts = before.get(p);
+      return texts ? texts[textChildren(p).indexOf(node)] ?? '' : '';
+    };
 
     apply();
     await nextTick();
@@ -129,7 +145,7 @@ export async function retype(apply) {
       const changed = [];
       for (const node of nodes) {
         const to = node.data;
-        const from = before.has(node) ? before.get(node) : '';
+        const from = oldText(node);
         if (from !== to) changed.push({ node, from, to, keep: commonPrefix(from, to) });
       }
       if (!changed.length) continue;
