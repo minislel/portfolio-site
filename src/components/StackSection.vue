@@ -42,7 +42,7 @@ const tiers = computed(() => [
       <div class="tiers">
         <article v-for="(tier, ti) in tiers" :key="tier.level" class="tier" v-reveal="ti * 120">
           <header class="tier-head">
-            <div class="meter" :aria-label="`${tier.level}/3`">
+            <div class="meter" role="img" :aria-label="`${tier.level}/3`">
               <span v-for="n in 3" :key="n" :class="{ on: n <= tier.level }" :style="{ '--n': n }"></span>
             </div>
             <h3><span class="hdr">{{ tier.title }}</span></h3>

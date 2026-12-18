@@ -30,6 +30,12 @@ import { prefersReducedMotion } from '../utils/reveal.js';
 import avatar1 from '../assets/avatar_1.webp';
 import avatar2 from '../assets/avatar_2.webp';
 import avatar3 from '../assets/avatar_3.webp';
+import avatar1s from '../assets/avatar_1-480.webp';
+import avatar1m from '../assets/avatar_1-640.webp';
+import avatar2s from '../assets/avatar_2-480.webp';
+import avatar2m from '../assets/avatar_2-640.webp';
+import avatar3s from '../assets/avatar_3-480.webp';
+import avatar3m from '../assets/avatar_3-640.webp';
 import avatarEaster from '../assets/avatar_easter.gif';
 
 const { t, locale } = useLocale();
@@ -39,9 +45,9 @@ const nameLines = ['Marcin', 'Świderski'];
 
 // ── Photos: random on load, click to flip through ──────────────────────
 const photos = [
-  { src: avatar1, pos: 'center 22%' },
-  { src: avatar2, pos: 'center 62%' },
-  { src: avatar3, pos: 'center 28%' },
+  { src: avatar1, set: `${avatar1s} 480w, ${avatar1m} 640w, ${avatar1} 800w`, pos: 'center 22%' },
+  { src: avatar2, set: `${avatar2s} 480w, ${avatar2m} 640w, ${avatar2} 800w`, pos: 'center 62%' },
+  { src: avatar3, set: `${avatar3s} 480w, ${avatar3m} 640w, ${avatar3} 800w`, pos: 'center 28%' },
 ];
 // the photos lie in a small fan; order[0] is the one on top
 const order = ref([0, 1, 2]);
@@ -195,7 +201,7 @@ function scrollTo(id) {
                   :href="l.href"
                   :target="l.ext ? '_blank' : null"
                   :rel="l.ext ? 'noopener noreferrer' : null"
-                  :aria-label="`${l.label}: ${l.value}`"
+                  :aria-label="`${l.label} ${l.value}`"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="l.icon"></svg>
                   <span class="ib-txt" aria-hidden="true"><b>{{ l.label }}</b><span class="ib-val mono">{{ l.value }}</span></span>
@@ -232,6 +238,8 @@ function scrollTo(id) {
           >
             <img
               :src="easterOn(i) ? avatarEaster : p.src"
+              :srcset="easterOn(i) ? undefined : p.set"
+              sizes="(max-width: 860px) min(calc(100vw - 20px), 500px), 420px"
               :alt="posOf(i) === 0 ? 'Marcin Świderski' : ''"
               :style="{ objectPosition: easterOn(i) ? 'center 30%' : p.pos }"
               width="800"

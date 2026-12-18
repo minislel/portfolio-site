@@ -73,11 +73,11 @@ onMounted(() => {
   let raf = null;
   let visible = true;
 
-  function layout() {
-    const rect = canvas.parentElement.getBoundingClientRect();
+  // size comes from the ResizeObserver entry, so we never force a layout to read it
+  function layout(width, height) {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(1, Math.round(rect.width));
-    H = Math.max(1, Math.round(rect.height));
+    W = Math.max(1, Math.round(width));
+    H = Math.max(1, Math.round(height));
     for (const c of [canvas, stills.dark, stills.light]) {
       c.width = W * dpr;
       c.height = H * dpr;
@@ -201,12 +201,10 @@ onMounted(() => {
   }
 
   function loop(ts) {
-    if (!visible) { raf = null; return; }
+    if (!visible || !W) { raf = null; return; }
     drawFrame(ts);
     raf = requestAnimationFrame(loop);
   }
-
-  layout();
 
   // without the animation loop (reduced motion, off screen) redraw once the theme settles
   function onTheme() {
@@ -214,18 +212,24 @@ onMounted(() => {
     if (!raf && reduced) drawFrame(performance.now());
   }
   window.addEventListener('portfolio-theme', onTheme);
-  if (!reduced) raf = requestAnimationFrame(loop);
 
   let resizeTimer = null;
-  const ro = new ResizeObserver(() => {
+  const ro = new ResizeObserver(([e]) => {
+    const { width, height } = e.contentRect;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(layout, 120);
+    if (!W) {
+      // first callback: right after the first layout, draw straight away
+      layout(width, height);
+      if (!reduced && visible && !raf) raf = requestAnimationFrame(loop);
+      return;
+    }
+    resizeTimer = setTimeout(() => layout(width, height), 120);
   });
   ro.observe(canvas.parentElement);
 
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (visible && !raf && !reduced) { last = 0; raf = requestAnimationFrame(loop); }
+    if (visible && W && !raf && !reduced) { last = 0; raf = requestAnimationFrame(loop); }
   });
   io.observe(canvas);
 

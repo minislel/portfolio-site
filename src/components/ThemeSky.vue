@@ -5,7 +5,7 @@
 // one rises from the left, crossing behind the name, like the real sky (east to west).
 // The bottom edge of the hero is the horizon. The palette eases at the same time (style.css).
 // Mobile (mini): small, next to the name, setting and rising behind its own little horizon.
-import { ref, useId, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, useId, onMounted, onUnmounted } from 'vue';
 import { useTheme, THEME_MS } from '../utils/useTheme.js';
 import { useLocale } from '../utils/useLocale.js';
 
@@ -32,13 +32,23 @@ function place() {
   const h = hero();
   const stack = h?.querySelector('.photo-stack');
   if (!h || !stack || !stack.offsetWidth) return;
-  const hr = h.getBoundingClientRect();
-  const sr = stack.getBoundingClientRect();
+  // layout offsets, not bounding rects: they ignore the photos' entrance transforms, so one
+  // measurement is right from the start
+  let x = 0, y = 0;
+  for (let el = stack; el && el !== h; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
   rest.value = {
     // mostly clear of the fanned photos, only its lower-right edge tucked behind them
-    x: Math.round(sr.left - hr.left - SIZE * 0.48),
-    y: Math.round(Math.max(SIZE / 2 + 6, sr.top - hr.top + SIZE * 0.02)),
+    x: Math.round(x - SIZE * 0.48),
+    y: Math.round(Math.max(SIZE / 2 + 6, y + SIZE * 0.02)),
   };
+}
+// measure just after a frame has been painted, when layout is clean and reading it is free
+// (reading it while other code has pending DOM changes forces an extra layout)
+let queued = false;
+function placeSoon() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => setTimeout(() => { queued = false; place(); }, 0));
 }
 
 // the arc: a parabola through both horizon points and the resting point
@@ -101,23 +111,22 @@ function onTheme(e) {
 }
 
 let ro = null;
-let late = null;
 onMounted(() => {
   window.addEventListener('portfolio-theme', onTheme);
   if (!props.mini) {
-    nextTick(place);
-    late = setTimeout(place, 1800); // after the photos' entrance animation
-    ro = new ResizeObserver(() => place());
+    // the observers fire once right after the first layout, and again on any resize
+    ro = new ResizeObserver(placeSoon);
     const h = hero();
-    if (h) ro.observe(h);
-    window.addEventListener('resize', place, { passive: true });
+    if (h) {
+      ro.observe(h);
+      const stack = h.querySelector('.photo-stack');
+      if (stack) ro.observe(stack);
+    }
   }
 });
 onUnmounted(() => {
   window.removeEventListener('portfolio-theme', onTheme);
-  window.removeEventListener('resize', place);
   ro?.disconnect();
-  clearTimeout(late);
   anims.forEach((a) => a.cancel());
 });
 </script>

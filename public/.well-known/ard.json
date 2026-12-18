@@ -1,0 +1,31 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Marcin Świderski: portfolio",
+    "identifier": "did:web:portfolio.minislel.xyz"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:portfolio.minislel.xyz:portfolio:profile",
+      "displayName": "Marcin Świderski: profile and contact",
+      "type": "text/markdown",
+      "url": "https://portfolio.minislel.xyz/llms.txt",
+      "representativeQueries": [
+        "Who is Marcin Świderski?",
+        "What tech stack does Marcin Świderski work with?",
+        "How can I contact Marcin Świderski?"
+      ]
+    },
+    {
+      "identifier": "urn:air:portfolio.minislel.xyz:portfolio:profile-full",
+      "displayName": "Marcin Świderski: full experience, projects and skills",
+      "type": "text/markdown",
+      "url": "https://portfolio.minislel.xyz/llms-full.txt",
+      "representativeQueries": [
+        "Where has Marcin Świderski worked?",
+        "What projects has Marcin Świderski built?",
+        "What is DropFlow?"
+      ]
+    }
+  ]
+}

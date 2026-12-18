@@ -360,8 +360,9 @@ onMounted(() => {
     { rootMargin: '0px 0px -12% 0px', threshold: 0.15 }
   );
   nextTick(() => {
+    // no schedule() here: the ResizeObserver reports every card right after the first
+    // layout, and measuring before that would force the whole page to lay out early
     observeAll();
-    schedule();
     document.fonts?.ready.then(schedule);
   });
 });

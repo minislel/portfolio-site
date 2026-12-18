@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useLocale } from '../utils/useLocale.js';
 
 const { t, locale, uiLocale, setLocale } = useLocale();
@@ -38,12 +38,23 @@ function placeIndicator() {
   const b = list.getBoundingClientRect();
   indicator.value = { x: a.left - b.left, w: a.width, visible: true };
 }
+// measure right after a frame is painted, when reading layout costs nothing
+// (doing it while other DOM changes are pending forces an extra layout)
+let placing = false;
+function placeSoon() {
+  if (placing) return;
+  placing = true;
+  requestAnimationFrame(() => setTimeout(() => { placing = false; placeIndicator(); }, 0));
+}
 
 let ticking = false;
 function onScroll() {
   if (ticking) return;
   ticking = true;
-  requestAnimationFrame(() => {
+  requestAnimationFrame(update);
+}
+function update() {
+  {
     const y = window.scrollY;
     scrolled.value = y > 24;
     const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -57,7 +68,7 @@ function onScroll() {
     }
     if (current !== active.value) active.value = current;
     ticking = false;
-  });
+  }
 }
 
 function go(id) {
@@ -76,25 +87,27 @@ function onKey(e) {
 watch(menuOpen, (open) => {
   document.documentElement.style.overflow = open ? 'hidden' : '';
 });
-watch([active, locale], () => nextTick(placeIndicator));
+watch([active, locale], placeSoon);
 
 let ro = null;
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', placeIndicator, { passive: true });
+  window.addEventListener('resize', placeSoon, { passive: true });
   window.addEventListener('keydown', onKey);
   if (listRef.value && 'ResizeObserver' in window) {
-    ro = new ResizeObserver(placeIndicator);
+    ro = new ResizeObserver(placeSoon);
     ro.observe(listRef.value);
   }
-  onScroll();
+  // first read after the first paint: in the very first frame the freshly mounted page has
+  // no layout yet and reading offsets would force the whole thing to lay out early
+  requestAnimationFrame(() => setTimeout(update, 0));
   // fonts change link widths
-  document.fonts?.ready.then(placeIndicator);
+  document.fonts?.ready.then(placeSoon);
 });
 
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll);
-  window.removeEventListener('resize', placeIndicator);
+  window.removeEventListener('resize', placeSoon);
   window.removeEventListener('keydown', onKey);
   ro?.disconnect();
   document.documentElement.style.overflow = '';
