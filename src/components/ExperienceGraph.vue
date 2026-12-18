@@ -372,7 +372,7 @@ onUnmounted(() => {
 <template>
   <section id="doswiadczenie" class="section tone-green">
     <div class="wrap">
-      <SectionHead index="02" :title="t('Doświadczenie i edukacja', 'Experience & education')" hint="git log --graph" />
+      <SectionHead index="04" :title="t('Doświadczenie i edukacja', 'Experience & education')" hint="git log --graph" />
 
       <p v-if="desktop" class="legend mono" v-reveal>
         <span><i class="lg-fork"></i>{{ t('fork z maina', 'fork from main') }}</span>

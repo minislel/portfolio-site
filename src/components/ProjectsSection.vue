@@ -60,7 +60,7 @@ const others = computed(() => [
 <template>
   <section id="projekty" class="section tone-rose">
     <div class="wrap">
-      <SectionHead index="04" :title="t('Projekty', 'Projects')" hint="ls ~/projects" />
+      <SectionHead index="02" :title="t('Projekty', 'Projects')" hint="ls ~/projects" />
 
       <!-- Featured: DropFlow, still under construction -->
       <article class="wip" v-reveal>

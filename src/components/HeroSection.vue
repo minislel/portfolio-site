@@ -19,19 +19,26 @@ const photos = [
   { src: avatar2, pos: 'center 62%' },
   { src: avatar3, pos: 'center 28%' },
 ];
-const photoIndex = ref(0);
+// the photos lie in a small fan; order[0] is the one on top
+const order = ref([0, 1, 2]);
 const easter = ref(false);
-const photo = computed(() => (easter.value ? { src: avatarEaster, pos: 'center 30%' } : photos[photoIndex.value]));
-const flipping = ref(false);
+const leaving = ref(null);
+const photoIndex = computed(() => order.value[0]);
+const posOf = (i) => order.value.indexOf(i);
+const easterOn = (i) => easter.value && posOf(i) === 0;
 
+// click: the top photo slides off to the side, then tucks in at the back
 function nextPhoto() {
-  if (flipping.value) return;
-  flipping.value = true;
-  setTimeout(() => {
+  if (leaving.value !== null) return;
+  const top = order.value[0];
+  const tuck = () => {
     easter.value = false;
-    photoIndex.value = (photoIndex.value + 1) % photos.length;
-  }, 220);
-  setTimeout(() => { flipping.value = false; }, 520);
+    order.value = [...order.value.slice(1), top];
+    leaving.value = null;
+  };
+  if (prefersReducedMotion()) return tuck();
+  leaving.value = top;
+  setTimeout(tuck, 260);
 }
 
 // ── Typewriter ──────────────────────────────────────────────────────────
@@ -96,7 +103,8 @@ onMounted(() => {
   if (params.has('easter') || params.has('gif') || Math.floor(Math.random() * 10000) === 0) {
     easter.value = true;
   } else {
-    photoIndex.value = Math.floor(Math.random() * photos.length);
+    const s = Math.floor(Math.random() * photos.length);
+    order.value = photos.map((_, k) => (s + k) % photos.length);
   }
   startTypewriter(1300);
 });
@@ -152,12 +160,25 @@ function scrollTo(id) {
 
       <figure class="hero-photo">
         <button
-          class="photo-frame"
-          :class="{ flipping }"
+          class="photo-stack"
           :aria-label="t('Pokaż inne zdjęcie', 'Show another photo')"
           @click="nextPhoto"
         >
-          <img :src="photo.src" alt="Marcin Świderski" :style="{ objectPosition: photo.pos }" width="800" height="800" fetchpriority="high" />
+          <span
+            v-for="(p, i) in photos"
+            :key="i"
+            :class="['card', 'pos-' + posOf(i), { leaving: leaving === i }]"
+          >
+            <img
+              :src="easterOn(i) ? avatarEaster : p.src"
+              :alt="posOf(i) === 0 ? 'Marcin Świderski' : ''"
+              :style="{ objectPosition: easterOn(i) ? 'center 30%' : p.pos }"
+              width="800"
+              height="800"
+              :fetchpriority="posOf(i) === 0 ? 'high' : 'low'"
+              decoding="async"
+            />
+          </span>
         </button>
         <figcaption class="mono">
           <span>{{ easter ? '?/3' : `${photoIndex + 1}/3` }}</span>
@@ -263,7 +284,7 @@ function scrollTo(id) {
   max-width: 380px;
   animation: photo-in 1.2s var(--ease-out) both .45s;
 }
-.photo-frame {
+.photo-stack {
   display: block;
   position: relative;
   width: 100%;
@@ -272,7 +293,7 @@ function scrollTo(id) {
   cursor: pointer;
   isolation: isolate;
 }
-.photo-frame::before {
+.photo-stack::before {
   /* offset outline that slides on hover */
   content: '';
   position: absolute;
@@ -283,19 +304,36 @@ function scrollTo(id) {
   transition: transform .6s var(--ease-out);
   z-index: -1;
 }
-.photo-frame:hover::before { transform: translate(8px, 8px); }
-.photo-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.photo-stack:hover::before { transform: translate(8px, 8px); }
+
+/* the fan: back photos only peek out a little */
+.card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   border-radius: var(--r-lg);
   background: var(--surface);
-  filter: grayscale(.15) contrast(1.02);
-  transition: filter .5s var(--ease), transform .5s var(--ease-out), clip-path .5s var(--ease-out);
-  clip-path: inset(0 0 0 0 round var(--r-lg));
+  box-shadow: 0 16px 32px -20px rgba(0, 0, 0, .9);
+  transform-origin: 50% 100%;
+  transition: transform .6s var(--ease-out), filter .45s var(--ease);
 }
-.photo-frame:hover img { filter: none; }
-.photo-frame.flipping img { clip-path: inset(0 0 100% 0 round var(--r-lg)); transition-duration: .22s; }
+.card img { width: 100%; height: 100%; object-fit: cover; }
+.pos-0 { z-index: 3; filter: grayscale(.15) contrast(1.02); }
+.pos-1 { z-index: 2; transform: rotate(-3deg) translateX(-3%); filter: brightness(.5) grayscale(.4); }
+.pos-2 { z-index: 1; transform: rotate(3.5deg) translateX(3.5%); filter: brightness(.38) grayscale(.5); }
+@media (hover: hover) {
+  .photo-stack:hover .pos-0 { transform: translateY(-1.5%); filter: none; }
+  .photo-stack:hover .pos-1 { transform: rotate(-7deg) translate(-9%, -1%); filter: brightness(.65) grayscale(.3); }
+  .photo-stack:hover .pos-2 { transform: rotate(7deg) translate(10%, -1.5%); filter: brightness(.5) grayscale(.4); }
+}
+/* top photo on its way to the back: off to the side first, still on top
+   (the extra class beats the hover rules above) */
+.photo-stack .card.leaving {
+  z-index: 4;
+  transform: translate(62%, -3%) rotate(11deg);
+  transition-duration: .26s;
+  transition-timing-function: cubic-bezier(.4, 0, 1, 1);
+}
 
 figcaption {
   display: flex;
@@ -343,8 +381,11 @@ figcaption {
   .hero { align-items: flex-start; padding-top: calc(var(--nav-h) + 2.25rem); }
   .hero-inner { grid-template-columns: 1fr; }
   .hero-photo { order: -1; justify-self: start; width: calc(100% - 10px); max-width: 320px; }
-  .photo-frame { aspect-ratio: 1; }
-  .photo-frame::before { transform: translate(8px, 8px); }
+  .photo-stack { aspect-ratio: 1; }
+  .photo-stack::before { transform: translate(8px, 8px); }
+  /* tighter fan, so the back photos are not cut off by the screen edge */
+  .pos-1 { transform: rotate(-2deg) translateX(-1%); }
+  .pos-2 { transform: rotate(2.5deg) translateX(2%); }
   figcaption { margin-top: 1rem; }
   .cap-hint { display: none; }
   .hero-role { margin-top: 1.5rem; }
