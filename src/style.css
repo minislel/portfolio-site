@@ -125,6 +125,16 @@
     --theme-p var(--theme-ms) var(--theme-ease);
 }
 
+/* While the palette eases, every element that has its own colour transition (buttons, links,
+   nav, cards) sees its colour change on each frame and would start a fresh transition each
+   time: thousands of throwaway transitions per switch, and colours lagging behind the rest.
+   For those 1.6 s elements keep only their non-colour transitions (hovers, reveals, the photo
+   fan), and colours follow the tokens directly. */
+:root.theme-anim *, :root.theme-anim *::before, :root.theme-anim *::after {
+  transition-property: transform, opacity, scale, translate, rotate, width, height, min-width, min-height,
+    top, left, padding, column-gap, grid-template-columns, stroke-dashoffset, stroke-width, filter !important;
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {

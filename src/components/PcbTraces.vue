@@ -2,9 +2,10 @@
 // Hero backdrop: generated PCB traces (orthogonal + 45° runs, like a board
 // layout) with small signal pulses travelling along them. Static traces are
 // rendered once to offscreen canvases, one per theme (faint lines at night, gold
-// on a light green board by day); each frame blends the two by --theme-p, so the
+// on a light green board by day); each frame blends the two by the theme progress, so the
 // board changes along with the rest of the palette, and adds the pulses.
 import { ref, onMounted, onUnmounted } from 'vue';
+import { THEME_MS, themeEase } from '../utils/useTheme.js';
 import { prefersReducedMotion } from '../utils/reveal.js';
 
 const canvasRef = ref(null);
@@ -59,10 +60,13 @@ onMounted(() => {
     dark: { trace: 'rgba(236,235,230,0.075)', pad: 'rgba(236,235,230,0.14)', padFill: '#0d0e10', pulse: [91, 140, 255] },
     light: { trace: 'rgba(168,122,22,0.5)', pad: 'rgba(168,122,22,0.85)', padFill: '#dcebd9', pulse: [201, 146, 22] },
   };
-  const rootStyle = getComputedStyle(document.documentElement);
+  // how far the page is from dark (0) to light (1). Worked out from the clock with the same
+  // easing as --theme-p in style.css instead of reading the CSS value every frame, which
+  // would force a style recalculation of the whole page each time.
+  let fade = { from: 0, to: document.documentElement.getAttribute('data-theme') === 'light' ? 1 : 0, t0: 0 };
   const themeP = () => {
-    const v = parseFloat(rootStyle.getPropertyValue('--theme-p'));
-    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
+    const k = Math.min(1, (performance.now() - fade.t0) / THEME_MS);
+    return fade.from + (fade.to - fade.from) * themeEase(k);
   };
   const reduced = prefersReducedMotion();
 
@@ -207,7 +211,9 @@ onMounted(() => {
   }
 
   // without the animation loop (reduced motion, off screen) redraw once the theme settles
-  function onTheme() {
+  function onTheme(e) {
+    const to = e.detail.theme === 'light' ? 1 : 0;
+    fade = e.detail.animate ? { from: themeP(), to, t0: performance.now() } : { from: to, to, t0: 0 };
     if (!raf) setTimeout(() => drawFrame(performance.now()), 1700);
     if (!raf && reduced) drawFrame(performance.now());
   }
