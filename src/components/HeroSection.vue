@@ -145,6 +145,7 @@ function scrollTo(id) {
 <template>
   <section id="top" class="hero tone-blue">
     <PcbTraces />
+    <ThemeSky />
 
     <div class="hero-inner wrap">
       <div class="hero-copy">
@@ -219,7 +220,6 @@ function scrollTo(id) {
       </div>
 
       <figure class="hero-photo">
-        <ThemeSky />
         <button
           class="photo-stack"
           :aria-label="t('Pokaż inne zdjęcie', 'Show another photo')"
@@ -278,6 +278,8 @@ function scrollTo(id) {
 
 .hero-inner {
   position: relative;
+  z-index: 1; /* in front of the sun and moon, which pass behind the name and photos */
+  pointer-events: none; /* ...but let clicks through the gaps to them */
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr);
   gap: clamp(2rem, 6vw, 5rem);
@@ -442,6 +444,7 @@ function scrollTo(id) {
 }
 
 .name-row { position: relative; }
+.hero-inner > * { pointer-events: auto; }
 
 /* Photo */
 .hero-photo {
