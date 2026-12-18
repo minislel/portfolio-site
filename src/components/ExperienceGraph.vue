@@ -251,11 +251,41 @@ function layoutMobile() {
 }
 
 let raf = 0;
+// Desktop cards are absolutely positioned, which the browser's scroll anchoring
+// cannot follow (it even jumped the page during a language switch). So when cards
+// above the screen change height, keep the card being read in the same spot.
+function anchorCard() {
+  if (lay.value?.mode !== 'd') return null;
+  const gTop = graphEl.value.getBoundingClientRect().top;
+  if (gTop >= 0) return null;
+  // the card nearest the middle of the screen is the one being read
+  const mid = window.innerHeight / 2;
+  let best = null;
+  let bestDist = Infinity;
+  for (const el of Object.values(cardEls)) {
+    if (!el.isConnected) continue;
+    const top = gTop + el.offsetTop;
+    const bottom = top + el.offsetHeight;
+    if (bottom <= 0 || top >= window.innerHeight) continue;
+    const dist = mid < top ? top - mid : mid > bottom ? mid - bottom : 0;
+    if (dist < bestDist) { best = el; bestDist = dist; }
+  }
+  return best;
+}
+
 function relayout() {
   raf = 0;
   if (!graphEl.value) return;
+  const anchor = desktop.value ? anchorCard() : null;
+  const before = anchor?.offsetTop;
   const next = desktop.value ? layoutDesktop() : layoutMobile();
   if (next) lay.value = next;
+  if (anchor) {
+    nextTick(() => {
+      const d = anchor.offsetTop - before;
+      if (d) window.scrollBy(0, d);
+    });
+  }
 }
 function schedule() {
   if (!raf) raf = requestAnimationFrame(relayout);
@@ -473,6 +503,9 @@ onUnmounted(() => {
 .lg-pr { width: 18px !important; height: 0 !important; border-radius: 0 !important; border-top: 2px dashed var(--accent); }
 
 .graph { position: relative; }
+.is-desktop { overflow-anchor: none; }
+/* on mobile the cards are in normal flow and anchoring works, as long as it does not latch onto the lines */
+.g-svg { overflow-anchor: none; }
 
 /* ── svg ─────────────────────────────────────── */
 .g-svg { position: absolute; top: 0; overflow: visible; pointer-events: none; }

@@ -8,7 +8,7 @@ import avatar2 from '../assets/avatar_2.webp';
 import avatar3 from '../assets/avatar_3.webp';
 import avatarEaster from '../assets/avatar_easter.gif';
 
-const { t, locale, uiLocale } = useLocale();
+const { t, locale } = useLocale();
 
 // ── Name, split for the letter-by-letter entrance ──────────────────────
 const nameLines = ['Marcin', 'Świderski'];
@@ -78,19 +78,16 @@ function startTypewriter(delay) {
   typed.value = '';
   twTimer = setTimeout(typeStep, delay);
 }
-watch(locale, () => startTypewriter(250));
-// language switch started: backspace the phrase together with the rest of the page
-watch(uiLocale, (v) => {
-  if (v === locale.value || prefersReducedMotion()) return;
+// language switch: backspace the current phrase, then start over in the new language
+watch(locale, () => {
   clearTimeout(twTimer);
+  if (prefersReducedMotion()) return startTypewriter(0);
   cursorIdle.value = false;
   const erase = () => {
-    if (ci <= 0) return;
-    ci--;
-    typed.value = typed.value.slice(0, ci);
+    if (!typed.value) return startTypewriter(120);
+    typed.value = typed.value.slice(0, -1);
     twTimer = setTimeout(erase, 18);
   };
-  ci = typed.value.length;
   erase();
 });
 
