@@ -1,4 +1,4 @@
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 
 function readStored() {
   try {
@@ -30,7 +30,19 @@ if (typeof document !== 'undefined') {
 
 export function useLocale() {
   function setLocale(lang) {
-    currentLocale.value = lang;
+    if (lang === currentLocale.value) return;
+    const apply = () => { currentLocale.value = lang; };
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    // crossfade the whole page instead of letting the text jump; older browsers just switch
+    if (document.startViewTransition && !reduced) {
+      const root = document.documentElement;
+      root.classList.add('vt-lang');
+      document
+        .startViewTransition(() => { apply(); return nextTick(); })
+        .finished.finally(() => root.classList.remove('vt-lang'));
+    } else {
+      apply();
+    }
     try {
       localStorage.setItem('portfolio-locale', lang);
     } catch {

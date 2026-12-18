@@ -147,6 +147,16 @@ const lay = ref(null);
 const drawn = ref({});
 const mainOn = ref(false);
 
+// hovering a card lights up its branch and the other way round (mouse and keyboard only,
+// on touch a tap would leave the rest of the graph dimmed while scrolling)
+const hovered = ref(null);
+function enter(key, e) {
+  if (!e || e.pointerType === 'mouse') hovered.value = key;
+}
+function leave(key) {
+  if (hovered.value === key) hovered.value = null;
+}
+
 function setCard(key, el) {
   if (el) cardEls[key] = el;
 }
@@ -342,7 +352,7 @@ onUnmounted(() => {
 
       <div
         ref="graphEl"
-        :class="['graph', desktop ? 'is-desktop' : 'is-mobile']"
+        :class="['graph', desktop ? 'is-desktop' : 'is-mobile', { dim: hovered }]"
         :style="desktop && lay?.mode === 'd' ? { height: lay.H + 'px' } : null"
       >
         <!-- Desktop: centred main rail -->
@@ -360,7 +370,7 @@ onUnmounted(() => {
           <text :x="MX + 12" :y="HEADY - 16" class="lbl strong">HEAD</text>
           <text :x="MX" :y="lay.root + 22" text-anchor="middle" class="lbl">init</text>
 
-          <g v-for="b in lay.items" :key="b.key" :style="{ '--bc': b.color }">
+          <g v-for="b in lay.items" :key="b.key" :style="{ '--bc': b.color }" :class="{ hl: hovered === b.key }">
             <path :d="b.d" :class="['rail', 'branch', { on: drawn[b.key] }]" pathLength="1" />
             <line :x1="b.cx1" :y1="b.cy" :x2="b.cx2" :y2="b.cy" :class="['tick', { on: drawn[b.key] }]" />
             <template v-if="b.open">
@@ -374,6 +384,7 @@ onUnmounted(() => {
             </template>
             <circle :cx="MX" :cy="b.yf" r="6" :class="['fork', { on: drawn[b.key] }]" />
             <text :x="b.labelX" :y="b.yf + 20" :text-anchor="b.anchor" :class="['lbl', 'fade', { on: drawn[b.key] }]">{{ b.df }}</text>
+            <path :d="b.d" class="hit" @pointerenter="enter(b.key, $event)" @pointerleave="leave(b.key)" />
           </g>
         </svg>
 
@@ -388,10 +399,11 @@ onUnmounted(() => {
         >
           <text :x="MX0 - 4" y="0" class="lbl top">main</text>
           <path :d="`M${MX0} 22 L${MX0} ${lay.H - 4}`" :class="['rail', 'main', { on: mainOn }]" pathLength="1" />
-          <g v-for="b in lay.items" :key="b.key" :style="{ '--bc': b.color }">
+          <g v-for="b in lay.items" :key="b.key" :style="{ '--bc': b.color }" :class="{ hl: hovered === b.key }">
             <path :d="b.d" :class="['rail', 'branch', { on: drawn[b.key] }]" pathLength="1" />
             <path v-if="b.tail" :d="b.tail" :class="['rail', 'tail', { on: drawn[b.key] }]" />
             <circle :cx="b.lane" :cy="b.dotY" r="5" :class="['node', { on: drawn[b.key], open: b.open }]" />
+            <path :d="b.d" class="hit" @pointerenter="enter(b.key, $event)" @pointerleave="leave(b.key)" />
           </g>
         </svg>
 
@@ -400,8 +412,12 @@ onUnmounted(() => {
           :key="b.key"
           :ref="(el) => setCard(b.key, el)"
           :data-key="b.key"
-          :class="['xp', 'xp-' + b.side.toLowerCase(), { on: drawn[b.key], open: b.open }]"
+          :class="['xp', 'xp-' + b.side.toLowerCase(), { on: drawn[b.key], open: b.open, hl: hovered === b.key }]"
           :style="cardStyle(b)"
+          @pointerenter="enter(b.key, $event)"
+          @pointerleave="leave(b.key)"
+          @focusin="enter(b.key)"
+          @focusout="leave(b.key)"
         >
           <header class="xp-head">
             <span :class="['xp-logo', { wide: b.wide, icon: !b.logo }]">
@@ -521,6 +537,25 @@ onUnmounted(() => {
 .pr-tip { transition-delay: 1.4s; }
 .on.head, .on.fork, .on.merge, .on.pr-tip, .on.node { transform: scale(1); }
 
+/* ── hover link between a card and its branch ── */
+.hit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; }
+.g-svg g { transition: opacity .3s var(--ease); }
+.graph.dim .g-svg g:not(.hl) { opacity: .2; }
+.rail.branch { transition: stroke-dashoffset 1.4s var(--ease) .2s, stroke-width .3s var(--ease); }
+.g-svg g.hl .rail.branch { stroke-width: 3.5; }
+/* a veil instead of opacity, so the card's own reveal transition stays untouched */
+.xp::after {
+  content: '';
+  position: absolute;
+  inset: -2px -1px -1px;
+  border-radius: inherit;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s var(--ease);
+}
+.graph.dim .xp:not(.hl)::after { opacity: .6; }
+
 /* ── cards ───────────────────────────────────── */
 .xp {
   background: var(--surface);
@@ -540,7 +575,7 @@ onUnmounted(() => {
 .is-desktop .xp.on { transform: none; }
 
 .is-mobile { padding-left: 64px; display: flex; flex-direction: column; gap: 48px; padding-top: 44px; }
-.is-mobile .xp { transform: translateX(-12px); padding: 1.15rem 1.1rem 1rem; }
+.is-mobile .xp { position: relative; transform: translateX(-12px); padding: 1.15rem 1.1rem 1rem; }
 .is-mobile .xp.on { transform: none; }
 
 .xp-head { display: flex; align-items: center; gap: .9rem; }

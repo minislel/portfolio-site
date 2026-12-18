@@ -290,6 +290,8 @@ onUnmounted(() => {
   transition: transform .45s var(--ease-out);
 }
 .lang.is-en .lang-thumb { transform: translateX(var(--w)); }
+/* during the language crossfade the thumb slides as its own layer (see style.css) */
+.lang-thumb { view-transition-name: lang-thumb; }
 .flag {
   position: relative;
   font-family: 'Twemoji Flags', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;

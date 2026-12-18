@@ -1,6 +1,23 @@
 <script setup>
+import { computed } from 'vue';
 import { useLocale } from '../utils/useLocale.js';
-const { t } = useLocale();
+const { t, locale } = useLocale();
+
+// set in vite.config.js at build time
+const sha = __BUILD_SHA__;
+const builtAt = new Date(__BUILD_DATE__);
+const commitUrl = `https://github.com/minislel/portfolio-site/commit/${sha}`;
+
+const ago = computed(() => {
+  const s = (builtAt.getTime() - Date.now()) / 1000;
+  if (!Number.isFinite(s)) return '';
+  const rtf = new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' });
+  const steps = [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]];
+  for (const [unit, sec] of steps) {
+    if (Math.abs(s) >= sec) return rtf.format(Math.round(s / sec), unit);
+  }
+  return rtf.format(0, 'minute');
+});
 function toTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -16,7 +33,12 @@ function toTop() {
           <span class="tip" role="tooltip"><span class="hdr">{{ t('Większość commitów przeszła przez ten czat. Należało się.', 'Most commits went through that chat. Credit where it is due.') }}</span></span>
         </span>
       </span>
-      <span>{{ t('Vue 3 + Vite · hostowane na moim HomeLabie', 'Vue 3 + Vite · hosted on my HomeLab') }}</span>
+      <span class="stack">
+        {{ t('Vue 3 + Vite · hostowane na moim HomeLabie', 'Vue 3 + Vite · hosted on my HomeLab') }}
+        <a v-if="sha" class="build mono" :href="commitUrl" target="_blank" rel="noopener noreferrer" :title="builtAt.toLocaleString(locale)">
+          build <b>{{ sha.slice(0, 7) }}</b> · {{ ago }}
+        </a>
+      </span>
       <button class="u-link" @click="toTop">{{ t('Na górę', 'Back to top') }} <span class="arr" aria-hidden="true">↑</span></button>
     </div>
   </footer>
@@ -72,5 +94,9 @@ function toTop() {
   z-index: 5;
 }
 .trailer:hover .tip, .trailer:focus .tip { opacity: 1; transform: none; }
+.stack { display: flex; flex-direction: column; gap: .3rem; }
+.build { align-self: flex-start; font-size: .72rem; color: var(--text-3); transition: color .25s; }
+.build b { font-weight: 500; color: var(--text-2); transition: color .25s; }
+.build:hover, .build:hover b { color: var(--blue); }
 .bottom .u-link { color: var(--text-2); font-size: .86rem; }
 </style>

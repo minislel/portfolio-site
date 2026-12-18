@@ -214,3 +214,15 @@ ul, ol { list-style: none; }
   }
   .hdr::selection { -webkit-text-fill-color: var(--bg); }
 }
+
+/* ------------------------------------------------------------------ */
+/* Language switch: page crossfade, toggle thumb slides on its own     */
+/* ------------------------------------------------------------------ */
+/* the real thumb jumps while hidden under the transition, its snapshot does the sliding */
+html.vt-lang .lang-thumb { transition: none; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .3s; }
+::view-transition-group(lang-thumb) {
+  animation-duration: .45s;
+  animation-timing-function: var(--ease-out);
+}
