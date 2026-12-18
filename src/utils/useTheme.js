@@ -1,6 +1,5 @@
 // Light / dark theme. The first paint is decided by the inline script in index.html
-// (saved choice, else dark; the system setting is deliberately ignored); this module takes
-// over from there.
+// (saved choice, else the system setting); this module takes over from there.
 // The choice is kept in localStorage, no cookies.
 import { ref } from 'vue';
 
@@ -26,6 +25,14 @@ const theme = ref(root?.getAttribute('data-theme') === 'light' ? 'light' : 'dark
 const animating = ref(false);
 let timer = null;
 
+function saved() {
+  try {
+    const v = localStorage.getItem(KEY);
+    return v === 'light' || v === 'dark' ? v : null;
+  } catch {
+    return null;
+  }
+}
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // The palette tokens are inherited, so while they ease every element on the page gets its
@@ -94,6 +101,13 @@ export function setTheme(next) {
     try { localStorage.setItem(KEY, next); } catch { /* private mode: just not remembered */ }
   }
   return ok;
+}
+
+// follow the system setting live, unless the visitor picked a theme themselves
+if (root && window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', (e) => {
+    if (!saved() && !animating.value) apply(e.matches ? 'light' : 'dark', !reduced());
+  });
 }
 
 export function useTheme() {
