@@ -50,7 +50,7 @@ const ICONS = {
         </div>
 
         <dl class="facts">
-          <div v-for="(f, i) in facts" :key="f.k" class="fact" v-reveal="i * 70">
+          <div v-for="(f, i) in facts" :key="i" class="fact" v-reveal="i * 70">
             <dt class="mono">{{ f.k }}</dt>
             <dd><span class="hdr">{{ f.v }}</span></dd>
           </div>

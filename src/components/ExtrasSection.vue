@@ -85,7 +85,7 @@ const quests = computed(() => [
             <span class="count mono">{{ certs.length }}</span>
           </div>
           <ul class="certs">
-            <li v-for="c in shownCerts" :key="c.title">
+            <li v-for="(c, i) in shownCerts" :key="i">
               <span class="c-title"><span class="hdr">{{ c.title }}</span></span>
               <span class="c-meta mono">{{ c.issuer }} · {{ c.date }}</span>
             </li>

@@ -57,33 +57,39 @@ function collect() {
   return [...groups].filter(([, nodes]) => nodes);
 }
 
-// hold sizes so emptied text does not collapse the layout
+// Containers keep their old size while the text is erased, then ease to the new
+// size as the new text starts typing, so nothing snaps at either end.
+const RESIZE = '.35s cubic-bezier(0.16, 1, 0.3, 1)';
 const locks = new Map();
-function lock(el) {
-  if (locks.has(el) || !(el instanceof HTMLElement)) return;
-  locks.set(el, [el.style.minWidth, el.style.minHeight]);
-  el.style.minWidth = el.offsetWidth + 'px';
-  el.style.minHeight = el.offsetHeight + 'px';
+
+function sizeOf(el) {
+  const cs = getComputedStyle(el);
+  return [parseFloat(cs.width) || 0, parseFloat(cs.height) || 0];
 }
-function lockGroup(block, nodes) {
-  lock(block);
+function addLockTargets(block, nodes, into) {
+  if (block instanceof HTMLElement && block !== document.body) into.add(block);
   for (const n of nodes) {
     for (let el = n.parentElement; el && el !== block; el = el.parentElement) {
-      if (/^inline-(block|flex|grid)$/.test(display(el))) lock(el);
+      if (/^inline-(block|flex|grid)$/.test(display(el))) into.add(el);
     }
   }
 }
-// grow the locks to whatever is bigger now (old wording back in place)
-function relockAll() {
-  for (const el of locks.keys()) {
-    el.style.minWidth = el.offsetWidth + 'px';
-    el.style.minHeight = el.offsetHeight + 'px';
+function holdAt(el, [w, h]) {
+  el.style.minWidth = w + 'px';
+  el.style.minHeight = h + 'px';
+}
+function easeLocksToNewSize() {
+  for (const [el, lk] of locks) {
+    const base = getComputedStyle(el).transition;
+    el.style.transition = `${base && base !== 'all 0s ease 0s' ? base + ', ' : ''}min-width ${RESIZE}, min-height ${RESIZE}`;
+    holdAt(el, lk.to);
   }
 }
 function unlockAll() {
-  for (const [el, [w, h]] of locks) {
-    el.style.minWidth = w;
-    el.style.minHeight = h;
+  for (const [el, lk] of locks) {
+    el.style.minWidth = lk.prev[0];
+    el.style.minHeight = lk.prev[1];
+    el.style.transition = lk.prev[2];
   }
   locks.clear();
 }
@@ -141,6 +147,7 @@ export async function retype(apply) {
 
     // Vue has written the new language; pick out what changed on screen
     const items = [];
+    const targets = new Set();
     for (const [block, nodes] of collect()) {
       const changed = [];
       for (const node of nodes) {
@@ -149,15 +156,21 @@ export async function retype(apply) {
         if (from !== to) changed.push({ node, from, to, keep: commonPrefix(from, to) });
       }
       if (!changed.length) continue;
-      lockGroup(block, changed.map((c) => c.node));
+      addLockTargets(block, changed.map((c) => c.node), targets);
       items.push(...changed);
     }
-    // same task as Vue's patch, so the new wording never reaches the screen yet
+    // measure with the new wording, then put the old one back and measure again;
+    // all in the same task as Vue's patch, so the new wording never reaches the screen
+    const newSize = new Map([...targets].map((el) => [el, sizeOf(el)]));
     for (const it of items) it.node.data = it.from;
-    relockAll();
+    for (const el of targets) {
+      locks.set(el, { prev: [el.style.minWidth, el.style.minHeight, el.style.transition], to: newSize.get(el) });
+    }
+    for (const el of targets) holdAt(el, sizeOf(el));
 
     const lerp = (a, b, p) => Math.round(a + (b - a) * p);
     await animate(items, ERASE_MS, (it, p) => it.from.slice(0, lerp(it.from.length, it.keep, p)));
+    easeLocksToNewSize();
     await animate(items, TYPE_MS, (it, p) => it.to.slice(0, lerp(it.keep, it.to.length, p)));
   } finally {
     unlockAll();

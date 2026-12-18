@@ -121,7 +121,7 @@ const others = computed(() => [
       </article>
 
       <div class="grid">
-        <article v-for="(p, i) in others" :key="p.title" :class="['card', 's-' + p.status]" v-reveal="i * 120">
+        <article v-for="(p, i) in others" :key="i" :class="['card', 's-' + p.status]" v-reveal="i * 120">
           <div class="card-media">
             <img :src="p.image" :alt="p.title" loading="lazy" width="1200" height="670" />
           </div>
