@@ -10,20 +10,20 @@ const links = [
   { label: 'E-mail', value: EMAIL, href: 'mailto:' + EMAIL, icon: ICONS.mail, copy: true },
 ];
 
-// e-mail copies on click; if the clipboard is not available the mailto link just opens
+// small copy button next to the address; the address itself stays a mailto link
 const copied = ref(false);
+const copyFailed = ref(false);
 let copiedTimer = null;
-async function copyEmail(e) {
-  if (!navigator.clipboard) return;
-  e.preventDefault();
+async function copyEmail() {
+  clearTimeout(copiedTimer);
   try {
     await navigator.clipboard.writeText(EMAIL);
     copied.value = true;
-    clearTimeout(copiedTimer);
-    copiedTimer = setTimeout(() => { copied.value = false; }, 2000);
+    copyFailed.value = false;
   } catch {
-    window.location.href = 'mailto:' + EMAIL;
+    copyFailed.value = true;
   }
+  copiedTimer = setTimeout(() => { copied.value = false; copyFailed.value = false; }, 2000);
 }
 import { prefersReducedMotion } from '../utils/reveal.js';
 import avatar1 from '../assets/avatar_1.webp';
@@ -183,27 +183,32 @@ function scrollTo(id) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14" /></svg>
           </a>
           <div id="kontakt" class="hero-links">
-            <a
-              v-for="l in links"
-              :key="l.label"
-              class="icon-btn"
-              :href="l.href"
-              :target="l.ext ? '_blank' : null"
-              :rel="l.ext ? 'noopener noreferrer' : null"
-              :aria-label="l.copy ? t(`Skopiuj adres e-mail: ${l.value}`, `Copy e-mail address: ${l.value}`) : `${l.label}: ${l.value}`"
-              @click="l.copy && copyEmail($event)"
-            >
+            <div v-for="l in links" :key="l.label" class="icon-btn">
               <span class="ib-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="l.icon"></svg>
-                <span class="ib-txt" aria-hidden="true">
-                  <b>{{ l.label }}</b>
-                  <span class="ib-val mono" :class="{ 'is-copied': l.copy && copied }">
-                    <span class="v">{{ l.value }}</span>
-                    <span v-if="l.copy" class="c">{{ t('skopiowano', 'copied') }}</span>
-                  </span>
+                <a
+                  class="ib-link"
+                  :href="l.href"
+                  :target="l.ext ? '_blank' : null"
+                  :rel="l.ext ? 'noopener noreferrer' : null"
+                  :aria-label="`${l.label}: ${l.value}`"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="l.icon"></svg>
+                  <span class="ib-txt" aria-hidden="true"><b>{{ l.label }}</b><span class="ib-val mono">{{ l.value }}</span></span>
+                </a>
+                <span v-if="l.copy" class="ib-extra">
+                  <button
+                    type="button"
+                    class="ib-copy mono"
+                    :class="{ 'is-copied': copied, 'is-failed': copyFailed }"
+                    :aria-label="t('Skopiuj adres e-mail', 'Copy e-mail address')"
+                    @click="copyEmail"
+                  >
+                    <span class="k">{{ t('kopiuj', 'copy') }}</span>
+                    <span class="d">{{ copyFailed ? t('nie wyszło', 'failed') : t('skopiowano', 'copied') }}</span>
+                  </button>
                 </span>
               </span>
-            </a>
+            </div>
             <span class="sr-only" aria-live="polite">{{ copied ? t('Skopiowano adres e-mail', 'E-mail address copied') : '' }}</span>
           </div>
         </div>
@@ -317,28 +322,36 @@ function scrollTo(id) {
   animation: fade-up .9s var(--ease-out) both .95s;
 }
 /* GitHub, LinkedIn, e-mail: square icon buttons that slide open on hover to show the
-   handle. The 0fr -> 1fr grid column is what lets the width animate to its content.
-   The gap between them is padding of the link itself, so moving the mouse from one
-   to the next never passes over dead space and nothing folds up on the way. */
-.hero-links { display: flex; align-items: center; }
-.icon-btn { display: flex; padding-right: .5rem; }
+   handle. The 0fr -> 1fr grid columns are what let the width animate to its content.
+   The gap between them is padding of the hover target itself, so moving the mouse from
+   one to the next never passes over dead space and nothing folds up on the way. */
+/* own row under the main buttons: an open e-mail tile is too wide to sit next to them */
+.hero-links { display: flex; align-items: center; flex-basis: 100%; }
+.icon-btn { display: flex; flex: none; padding-right: .5rem; }
 .icon-btn:last-of-type { padding-right: 0; }
 .ib-box {
   display: inline-grid;
-  grid-template-columns: 20px 0fr;
+  grid-template-columns: auto 0fr;
   align-items: center;
-  justify-content: center;
-  column-gap: 0;
   height: 48px;
-  padding: 0 13px;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
   color: var(--text-2);
-  transition:
-    grid-template-columns .4s var(--ease-out), column-gap .4s var(--ease-out), padding .4s var(--ease-out),
-    color .25s, border-color .25s, background-color .25s, transform .25s var(--ease);
+  transition: grid-template-columns .4s var(--ease-out), color .25s, border-color .25s, background-color .25s;
 }
-.ib-box svg { width: 20px; height: 20px; }
+.ib-link {
+  display: grid;
+  grid-template-columns: 20px 0fr;
+  align-items: center;
+  column-gap: 0;
+  height: 100%;
+  padding: 0 13px;
+  border-radius: inherit;
+  transition: grid-template-columns .4s var(--ease-out), column-gap .4s var(--ease-out), padding .4s var(--ease-out), transform .25s var(--ease);
+}
+.ib-link svg { width: 20px; height: 20px; }
+.ib-link:active { transform: translateY(1px); }
+.ib-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .ib-txt {
   display: flex;
   flex-direction: column;
@@ -348,30 +361,47 @@ function scrollTo(id) {
   line-height: 1.2;
 }
 .ib-txt b { font-size: .84rem; font-weight: 600; color: var(--text); }
-/* address and "copied" share one cell, so the tile keeps its width when they swap */
-.ib-val { display: grid; font-size: .72rem; color: var(--text-3); }
-.ib-val > * { grid-area: 1 / 1; transition: opacity .2s, transform .25s var(--ease-out); }
-.ib-val .c { color: var(--green); opacity: 0; transform: translateY(60%); }
-.ib-val.is-copied .v { opacity: 0; transform: translateY(-60%); }
-.ib-val.is-copied .c { opacity: 1; transform: none; }
-.icon-btn:active .ib-box { transform: translateY(1px); }
+.ib-val { font-size: .72rem; color: var(--text-3); }
+.ib-txt > * { overflow: hidden; text-overflow: ellipsis; }
+
+/* the small copy button lives in its own collapsing column at the end of the e-mail tile */
+.ib-extra { min-width: 0; overflow: hidden; }
+.ib-copy {
+  display: grid;
+  margin-right: 10px;
+  padding: .22rem .45rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  font-size: .68rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.ib-copy > * { grid-area: 1 / 1; transition: opacity .2s, transform .25s var(--ease-out); }
+.ib-copy .d { opacity: 0; transform: translateY(60%); }
+.ib-copy.is-copied, .ib-copy.is-failed { border-color: currentColor; }
+.ib-copy.is-copied { color: var(--green); }
+.ib-copy.is-failed { color: var(--yellow); }
+.ib-copy.is-copied .k, .ib-copy.is-failed .k { opacity: 0; transform: translateY(-60%); }
+.ib-copy.is-copied .d, .ib-copy.is-failed .d { opacity: 1; transform: none; }
+.ib-copy:hover:not(.is-copied):not(.is-failed) { color: var(--accent); border-color: var(--accent); }
+.ib-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 @media (hover: hover) {
-  .icon-btn:hover .ib-box, .icon-btn:focus-visible .ib-box {
-    grid-template-columns: 20px 1fr;
-    column-gap: .65rem;
-    padding-right: 16px;
+  .icon-btn:hover .ib-box, .icon-btn:focus-within .ib-box {
+    grid-template-columns: auto 1fr;
     color: var(--accent);
     border-color: var(--text-3);
     background: var(--surface);
   }
+  .icon-btn:hover .ib-link, .icon-btn:focus-within .ib-link {
+    grid-template-columns: 20px 1fr;
+    column-gap: .65rem;
+    padding-right: 16px;
+  }
 }
-.icon-btn:focus-visible { outline: none; }
-.icon-btn:focus-visible .ib-box { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* not enough room next to the main buttons for a tile to open: give the links their own row */
-@media (max-width: 1139px) {
-  .hero-links { flex-basis: 100%; }
-}
+
 
 /* where you are, above the name: the first thing a recruiter needs after who */
 .hero-loc {
@@ -513,8 +543,11 @@ figcaption {
 @media (max-width: 480px) {
   .hero-actions .btn { flex: 1 1 100%; justify-content: center; }
   .hero-links { flex: 1 1 100%; }
-  .icon-btn { flex: 1; }
-  .ib-box { width: 100%; }
+  /* phones: three equal tiles with the text always showing, cut to fit */
+  .icon-btn { flex: 1; min-width: 0; }
+  .ib-box { width: 100%; grid-template-columns: minmax(0, 1fr) 0fr; }
+  .ib-link { grid-template-columns: 20px minmax(0, 1fr); column-gap: .5rem; padding: 0 10px; }
+  .ib-extra { display: none; }
   .hero-scroll { display: none; }
 }
 </style>
