@@ -6,9 +6,9 @@ const { t, locale, uiLocale, setLocale } = useLocale();
 
 const links = computed(() => [
   { id: 'o-mnie', label: t('O mnie', 'About'), tone: 'blue' },
-  { id: 'projekty', label: t('Projekty', 'Projects'), tone: 'rose' },
-  { id: 'technologie', label: t('Stack', 'Stack'), tone: 'orange' },
   { id: 'doswiadczenie', label: t('Doświadczenie', 'Experience'), tone: 'green' },
+  { id: 'technologie', label: t('Stack', 'Stack'), tone: 'orange' },
+  { id: 'projekty', label: t('Projekty', 'Projects'), tone: 'rose' },
   { id: 'activity-extras', label: t('Poza pracą', 'Beyond work'), tone: 'yellow' },
 ]);
 

@@ -69,15 +69,22 @@ const branches = computed(() => [
   },
   {
     key: 'wsei', side: 'R', color: C.wsei, branch: 'edu/wsei', company: 'WSEI w Krakowie', logo: wseiLogo, open: true,
-    entries: [{
-      role: t('Informatyka stosowana (inż.)', 'Applied Computer Science (B.Eng.)'),
-      date: t('10.2023 – wiosna 2027', '10.2023 – spring 2027'),
-      desc: t(
-        'Studia niestacjonarne: web, backend (.NET) i bazy danych. W samorządzie studenckim współorganizowałem hackathony i kino plenerowe.',
-        'Part-time studies: web, backend (.NET) and databases. In the student council I co-organised hackathons and an open-air cinema.'
-      ),
-      techs: ['C# / .NET', 'ASP.NET MVC'],
-    }],
+    entries: [
+      {
+        role: t('Informatyka stosowana (inż.)', 'Applied Computer Science (B.Eng.)'),
+        date: t('10.2023 – wiosna 2027', '10.2023 – spring 2027'),
+        desc: t('Studia niestacjonarne: web, backend (.NET) i bazy danych.', 'Part-time studies: web, backend (.NET) and databases.'),
+        techs: ['C# / .NET', 'ASP.NET MVC'],
+      },
+      {
+        role: t('Samorząd studencki', 'Student council'),
+        desc: t(
+          'Współorganizowałem hackathony i kino plenerowe, reprezentowałem uczelnię na targach edukacyjnych.',
+          'Co-organised hackathons and an open-air cinema, represented the university at education fairs.'
+        ),
+        techs: [],
+      },
+    ],
     df: '10/2023',
   },
   {
@@ -372,7 +379,7 @@ onUnmounted(() => {
 <template>
   <section id="doswiadczenie" class="section tone-green">
     <div class="wrap">
-      <SectionHead index="04" :title="t('Doświadczenie i edukacja', 'Experience & education')" hint="git log --graph" />
+      <SectionHead index="02" :title="t('Doświadczenie i edukacja', 'Experience & education')" hint="git log --graph" />
 
       <p v-if="desktop" class="legend mono" v-reveal>
         <span><i class="lg-fork"></i>{{ t('fork z maina', 'fork from main') }}</span>
@@ -463,14 +470,14 @@ onUnmounted(() => {
           <div v-for="(e, i) in b.entries" :key="i" class="xp-entry">
             <div class="xp-role-row">
               <span class="xp-role"><span class="hdr">{{ e.role }}</span></span>
-              <span class="xp-date mono">{{ e.date }}</span>
+              <span v-if="e.date" class="xp-date mono">{{ e.date }}</span>
             </div>
             <p class="xp-desc">{{ e.desc }}</p>
             <p v-if="e.note" class="xp-note">
               {{ e.note }}
               <a v-if="e.noteLink" :href="e.noteLink.href" target="_blank" rel="noopener noreferrer" class="u-link">{{ e.noteLink.label }} <span class="arr" aria-hidden="true">↗</span></a>
             </p>
-            <ul class="xp-tags">
+            <ul v-if="e.techs.length" class="xp-tags">
               <li v-for="tech in e.techs" :key="tech" class="tag">
                 <span class="tag-ico" v-html="getTechIconMarkup(tech)"></span>{{ tech }}
               </li>
@@ -519,7 +526,7 @@ onUnmounted(() => {
 }
 .lbl.strong { fill: var(--accent); font-weight: 600; }
 .lbl.top { dominant-baseline: hanging; }
-.fade { opacity: 0; transition: opacity .6s var(--ease) 1s; }
+.fade { opacity: 0; transition: opacity .3s var(--ease) .5s; }
 .fade.on { opacity: 1; }
 
 .rail { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -527,20 +534,20 @@ onUnmounted(() => {
   stroke: var(--accent);
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 2.6s var(--ease);
+  transition: stroke-dashoffset 1.3s var(--ease);
 }
 .rail.branch {
   stroke: var(--bc);
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1.4s var(--ease) .2s;
+  transition: stroke-dashoffset .7s var(--ease) .1s;
 }
 .rail.on { stroke-dashoffset: 0; }
 .rail.tail {
   stroke: var(--bc);
   stroke-dasharray: 3 6;
   opacity: 0;
-  transition: opacity 1s var(--ease) 1.2s;
+  transition: opacity .4s var(--ease) .6s;
 }
 .rail.tail.on { opacity: .8; animation: march 1.2s linear infinite; }
 @keyframes march { to { stroke-dashoffset: -9; } }
@@ -553,7 +560,7 @@ onUnmounted(() => {
   stroke-width: 1.5;
   stroke-dasharray: 2 4;
   opacity: 0;
-  transition: opacity .6s var(--ease) 1.1s;
+  transition: opacity .3s var(--ease) .55s;
 }
 .tick.on { opacity: .7; }
 
@@ -561,20 +568,20 @@ onUnmounted(() => {
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(0);
-  transition: transform .5s var(--ease-out) .9s;
+  transition: transform .3s var(--ease-out) .45s;
 }
 .head { fill: var(--accent); transition-delay: .1s; }
 .fork { fill: var(--bc); }
 .merge, .pr-tip, .node { fill: var(--bg); stroke: var(--bc); stroke-width: 2; }
 .node.open { fill: var(--bc); }
-.pr-tip { transition-delay: 1.4s; }
+.pr-tip { transition-delay: .7s; }
 .on.head, .on.fork, .on.merge, .on.pr-tip, .on.node { transform: scale(1); }
 
 /* ── hover link between a card and its branch ── */
 .hit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; }
 .g-svg g { transition: opacity .3s var(--ease); }
 .graph.dim .g-svg g:not(.hl) { opacity: .2; }
-.rail.branch { transition: stroke-dashoffset 1.4s var(--ease) .2s, stroke-width .3s var(--ease); }
+.rail.branch { transition: stroke-dashoffset .7s var(--ease) .1s, stroke-width .3s var(--ease); }
 .g-svg g.hl .rail.branch { stroke-width: 3.5; }
 /* a veil instead of opacity, so the card's own reveal transition stays untouched */
 .xp::after {
@@ -598,7 +605,7 @@ onUnmounted(() => {
   padding: 1.4rem 1.5rem 1.1rem;
   opacity: 0;
   transition:
-    opacity .7s var(--ease) .45s, transform .8s var(--ease-out) .45s, border-color .3s, background-color .3s,
+    opacity .25s var(--ease) .1s, transform .35s var(--ease-out) .1s, border-color .3s, background-color .3s,
     scale .55s var(--spring), translate .55s var(--spring), box-shadow .4s var(--ease);
 }
 /* hovered card pops toward you; scale/translate stay separate from the reveal transform */

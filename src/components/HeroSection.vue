@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import PcbTraces from './PcbTraces.vue';
 import { useLocale } from '../utils/useLocale.js';
+import { EMAIL, GITHUB, LINKEDIN, ICONS } from '../utils/contact.js';
 import { prefersReducedMotion } from '../utils/reveal.js';
 import avatar1 from '../assets/avatar_1.webp';
 import avatar2 from '../assets/avatar_2.webp';
@@ -124,6 +125,10 @@ function scrollTo(id) {
 
     <div class="hero-inner wrap">
       <div class="hero-copy">
+        <p class="hero-loc mono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          {{ t('Kraków, Polska', 'Kraków, Poland') }}
+        </p>
         <h1 class="hero-name" :aria-label="nameLines.join(' ')">
           <span v-for="(line, li) in nameLines" :key="line" class="line" aria-hidden="true">
             <span
@@ -155,6 +160,17 @@ function scrollTo(id) {
             <span class="hdr">{{ t('Pobierz CV', 'Download CV') }}</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14" /></svg>
           </a>
+          <div class="hero-links">
+            <a class="icon-btn" :href="GITHUB" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.github"></svg>
+            </a>
+            <a class="icon-btn" :href="LINKEDIN" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.linkedin"></svg>
+            </a>
+            <a class="icon-btn" :href="'mailto:' + EMAIL" aria-label="E-mail" :title="EMAIL">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.mail"></svg>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -265,6 +281,33 @@ function scrollTo(id) {
   margin-top: 2.25rem;
   animation: fade-up .9s var(--ease-out) both .95s;
 }
+/* GitHub, LinkedIn, e-mail: square buttons matching the height of the main ones */
+.hero-links { display: flex; gap: .5rem; }
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  color: var(--text-2);
+  transition: color .25s, border-color .25s, background-color .25s, transform .25s var(--ease);
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn:hover { color: var(--text); border-color: var(--text-3); background: var(--surface); }
+.icon-btn:active { transform: translateY(1px); }
+
+/* where you are, above the name: the first thing a recruiter needs after who */
+.hero-loc {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin-bottom: 1.1rem;
+  font-size: .86rem;
+  color: var(--text-2);
+  animation: fade-up .9s var(--ease-out) both .1s;
+}
+.hero-loc svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
 
 /* HDR: the icon has to match its label, so it is cut out of the same white */
 @media screen and (dynamic-range: high) and (forced-colors: none) {
@@ -393,6 +436,8 @@ figcaption {
 }
 @media (max-width: 480px) {
   .hero-actions .btn { flex: 1 1 100%; justify-content: center; }
+  .hero-links { flex: 1 1 100%; }
+  .icon-btn { flex: 1; width: auto; }
   .hero-scroll { display: none; }
 }
 </style>

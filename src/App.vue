@@ -14,9 +14,9 @@ import SiteFooter from './components/SiteFooter.vue';
   <main>
     <HeroSection />
     <AboutSection />
-    <ProjectsSection />
-    <StackSection />
     <ExperienceGraph />
+    <StackSection />
+    <ProjectsSection />
     <ExtrasSection />
   </main>
   <SiteFooter />
