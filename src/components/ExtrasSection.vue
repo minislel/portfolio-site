@@ -227,7 +227,6 @@ h3 {
   .quests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-  .who { text-align: left; }
   .certs { columns: 1; }
   .quests { grid-template-columns: 1fr; }
 }

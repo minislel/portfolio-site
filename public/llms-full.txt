@@ -44,7 +44,7 @@ Marcin Świderski is a .NET Backend Engineer and Infrastructure Builder based in
 An automated SaaS solution linking e-commerce marketplaces to streamline product listing, order routing, and inventory tracking. Features AI-powered title and description generation optimized for search engines via Semantic Kernel and custom LLM prompts.
 
 ### HomeLab Infrastructure
-A self-hosted private server stack running TrueNAS SCALE on custom hardware (Ryzen 9 5900X, 64GB RAM). Features ZFS pool redundancy, 14+ active Docker containers, secure remote access via Tailscale and Cloudflare Tunnels, automated backup retention, and high-availability web hosting (hosting this portfolio site).
+A self-hosted private server stack running TrueNAS SCALE. Features ZFS pool redundancy, 14+ active Docker containers, secure remote access via Tailscale and Cloudflare Tunnels, automated backup retention, and high-availability web hosting (hosting this portfolio site).
 
 ## Contact Information
 - Email: marcin4kt@gmail.com

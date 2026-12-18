@@ -119,12 +119,6 @@ const ICONS = {
   font-weight: 600;
 }
 .statement .dim { color: var(--text-2); font-weight: 500; }
-.statement .small {
-  margin-top: 1.75rem;
-  color: var(--text-2);
-  max-width: 52ch;
-  font-size: 1.02rem;
-}
 
 .facts { border-top: 1px solid var(--line-2); }
 .fact {
