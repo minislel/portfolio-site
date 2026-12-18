@@ -20,21 +20,12 @@ const maskId = `moon-${useId()}`;
 const rest = ref(null); // desktop resting point inside the hero: { x, y }
 let anims = [];
 
-// the "click me" hint stays until the first switch, then never comes back
-const HINT_KEY = 'portfolio-sky-hint';
-const hint = ref(true);
-try { hint.value = localStorage.getItem(HINT_KEY) !== 'seen'; } catch { /* keep it */ }
-
 function toggle() {
-  if (!setTheme(theme.value === 'dark' ? 'light' : 'dark')) return;
-  if (hint.value) {
-    hint.value = false;
-    try { localStorage.setItem(HINT_KEY, 'seen'); } catch { /* fine */ }
-  }
+  setTheme(theme.value === 'dark' ? 'light' : 'dark');
 }
 
 // ── desktop placement ───────────────────────────────────────────────────
-const SIZE = 104;
+const SIZE = 136;
 function hero() { return btn.value?.closest('.hero'); }
 function place() {
   if (props.mini) return;
@@ -162,7 +153,7 @@ onUnmounted(() => {
         </g>
       </svg>
     </span>
-    <span v-if="hint" class="sky-hint mono" aria-hidden="true">
+    <span class="sky-hint mono" aria-hidden="true">
       {{ theme === 'dark' ? t('kliknij księżyc', 'click the moon') : t('kliknij słońce', 'click the sun') }}
     </span>
   </button>
@@ -212,7 +203,7 @@ html:not([data-theme='light']) .sun { opacity: 0; }
 .sky-hint {
   position: absolute;
   white-space: nowrap;
-  font-size: .74rem;
+  font-size: .8rem;
   color: var(--text-3);
   pointer-events: none;
   animation: hint-in .6s var(--ease-out) both 2.2s;
@@ -223,9 +214,9 @@ html:not([data-theme='light']) .sun { opacity: 0; }
    its left, in the gap between the name and the photos */
 .sky-big {
   position: absolute;
-  width: 104px;
-  height: 104px;
-  margin: -52px 0 0 -52px;
+  width: 136px;
+  height: 136px;
+  margin: -68px 0 0 -68px;
   visibility: hidden;
   pointer-events: auto;
 }
@@ -238,8 +229,8 @@ html:not([data-theme='light']) .sun { opacity: 0; }
   position: absolute;
   top: 0;
   right: 0;
-  width: 60px;
-  height: 56px;
+  width: 74px;
+  height: 68px;
   border-radius: 0;
 }
 .sky-mini .sky-box {
@@ -248,15 +239,15 @@ html:not([data-theme='light']) .sun { opacity: 0; }
 }
 .sky-mini .body {
   inset: auto;
-  left: 5px;
+  left: 6px;
   bottom: 3px;
-  width: 50px;
-  height: 50px;
+  width: 62px;
+  height: 62px;
 }
 .sky-mini .sky-hint {
   right: 0;
   top: 100%;
-  width: 60px;
+  width: 74px;
   margin-top: 5px;
   font-size: .66rem;
   line-height: 1.25;
